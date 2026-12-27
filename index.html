@@ -8,6 +8,7 @@
   <link rel="icon" type="image/png" href="assets/dit-logo.png">
   <link rel="stylesheet" href="style.css">
   <script src="app.js" defer></script>
+  <script src="playground.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -24,6 +25,7 @@
         </a>
       </div>
       <div class="header-actions">
+        <a class="header-link" href="#playground">Playground</a>
         <a class="header-link" href="#benchmarks">Benchmarks</a>
         <a class="header-link" href="https://github.com/ditlang/Dit">GitHub</a>
         <button id="theme-toggle" class="icon-btn" type="button" aria-label="Switch to light theme">Light</button>
@@ -48,6 +50,7 @@
         </button>
         <div class="nav-items">
           <a href="#overview" data-keywords="intro home alpha start">Overview</a>
+          <a href="#playground" data-keywords="try run compile convert editor interactive sandbox">Live Playground</a>
           <a href="#install" data-keywords="setup macos linux windows clang llvm bootstrap">Install &amp; Bootstrap</a>
           <a href="#cli" data-keywords="commands wrapper cargo run build test trace">Unified ./dit CLI</a>
         </div>
@@ -150,8 +153,8 @@
             An ultra-compact, AI-native systems language bootstrapped in pure macOS ARM64 assembly (zero C runtime) and self-hosted via portable LLVM IR.
           </p>
           <div class="hero-actions">
-            <a class="btn-primary" href="#syntax">Start Tutorial</a>
-            <a class="btn-secondary" href="#benchmarks">View Benchmarks</a>
+            <a class="btn-primary" href="#playground">Open Playground</a>
+            <a class="btn-secondary" href="#syntax">Start Tutorial</a>
           </div>
         </div>
         <div class="hero-art">
@@ -165,6 +168,57 @@
         <div class="fact"><strong>143 / 143</strong><span>End-to-end tests passing</span></div>
         <div class="fact"><strong>80 / 0 / 4</strong><span>Parity (pass/fail/unsupported)</span></div>
       </div>
+
+      <section id="playground" class="doc-section">
+        <div class="section-meta">Interactive</div>
+        <h2>Live Bidirectional Playground</h2>
+        <p>Write canonical <strong>Dit (<code>.dt</code>)</strong> on the left or <strong>Human Rust-like code</strong> on the right, convert in either direction, and run directly in your browser. Zero server required.</p>
+
+        <div class="pg-toolbar">
+          <div class="pg-preset-wrap">
+            <label for="pg-preset">Preset:</label>
+            <select id="pg-preset" class="pg-select">
+              <option value="loop">Sum Loop (1..5)</option>
+              <option value="hello">Hello World</option>
+              <option value="max">Max Function</option>
+              <option value="recurse">Recursive Sum (10)</option>
+              <option value="array">Heap Array Sum</option>
+            </select>
+          </div>
+          <div class="pg-actions">
+            <button id="pg-to-human" class="btn-secondary pg-btn" type="button">Dit to Human</button>
+            <button id="pg-to-dit" class="btn-secondary pg-btn" type="button">Human to Dit</button>
+            <button id="pg-run" class="btn-primary pg-btn" type="button">Run Dit</button>
+          </div>
+        </div>
+
+        <div class="pg-grid">
+          <div class="pg-pane">
+            <div class="pg-pane-head">
+              <label for="pg-dit">Dit Source (<code>.dt</code>)</label>
+              <button class="copy-btn pg-copy-btn" type="button" data-target="pg-dit" aria-label="Copy Dit source">Copy</button>
+            </div>
+            <textarea id="pg-dit" class="pg-editor" spellcheck="false" autocomplete="off" rows="8"></textarea>
+          </div>
+          <div class="pg-pane">
+            <div class="pg-pane-head">
+              <label for="pg-human">Human / Rust-like View</label>
+              <button class="copy-btn pg-copy-btn" type="button" data-target="pg-human" aria-label="Copy human code">Copy</button>
+            </div>
+            <textarea id="pg-human" class="pg-editor" spellcheck="false" autocomplete="off" rows="8"></textarea>
+          </div>
+        </div>
+
+        <div class="pg-console">
+          <div class="pg-console-head">
+            <span>Output</span>
+            <span id="pg-meta" class="pg-meta"></span>
+          </div>
+          <pre id="pg-output" class="pg-output" aria-live="polite"></pre>
+        </div>
+
+        <p class="note"><strong>Scope note:</strong> This client-side simulator supports core Dit syntax (<code>f</code>, <code>S</code>, <code>L</code>, <code>W</code>, <code>~</code>, <code>+ - * / = ! &lt; &gt;</code>, <code>H</code>, <code>[</code>, <code>]</code>, <code>k</code>, <code>P</code>, <code>p</code>, <code>c</code>). For native ARM64 syscalls, <code>f64</code> (<code>J</code>), byte-packed <code>u8</code> (<code>U</code>), threads (<code>@m</code>), <code>kqueue</code>, and C-ABI FFI, run locally with <code>./dit run</code>.</p>
+      </section>
 
       <section id="benchmarks" class="doc-section">
         <div class="section-meta">Performance</div>
