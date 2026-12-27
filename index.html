@@ -876,7 +876,7 @@ export DIT_LLM_MODEL="gpt-4o-mini"
 # 3. Auto-harden against fuzz traps (div-by-zero, overflow, OOB)
 ./dit agent harden app.dt --fuzz 0</code></pre>
         </div>
-        <div class="callout">Every generated patch automatically passes <code>check-fix</code> &rarr; <code>sandbox</code> &rarr; <code>diff</code> (blocks effect escalation) &rarr; optional <code>fuzz</code> &amp; <code>--replay</code> before overwriting your file.</div>
+        <div class="callout">Every generated patch automatically passes <code>check-fix</code> &rarr; <code>sandbox</code> &rarr; <code>diff</code> (blocks effect escalation) &rarr; optional <code>fuzz</code> &amp; <code>--replay</code> before overwriting your file. In the 6-task <code>benchmarks/ai-eval</code> suite, Dit totals <strong>83 tokens</strong> vs <strong>112</strong> Python / <strong>189</strong> Rust / <strong>220</strong> Go (<strong>16.5 KB</strong> binary).</div>
       </section>
 
       <section id="guide-embedded" class="doc-section">
@@ -910,6 +910,18 @@ export DIT_LLM_MODEL="gpt-4o-mini"
             <h3>HTTP/HTTPS Client</h3>
             <p>URL scheme validation and status classification written in Dit, linked to <code>libcurl</code> for TLS/HTTPS requests (34 KB binary).</p>
             <a href="https://github.com/ditlang/Dit/tree/main/apps/http-client">Open apps/http-client</a>
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="panel">
+            <h3>PostgreSQL API (libpq)</h3>
+            <p>Opt-in HTTP/1.1 API sample pairing Dit routing and validation logic with PostgreSQL via <code>libpq</code>.</p>
+            <a href="https://github.com/ditlang/Dit/tree/main/apps/pg-api">Open apps/pg-api</a>
+          </div>
+          <div class="panel">
+            <h3>Raspberry Pi / IoT Sensor</h3>
+            <p>Embedded-friendly sensor controller built on the <code>std/hal/</code> ADC and PWM helpers.</p>
+            <a href="https://github.com/ditlang/Dit/tree/main/apps/pi-sensor">Open apps/pi-sensor</a>
           </div>
         </div>
         <div class="panel">
