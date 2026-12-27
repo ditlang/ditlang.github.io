@@ -133,6 +133,17 @@
 
       <nav class="nav-group" aria-label="Performance and Apps">
         <button class="nav-group-btn" type="button" aria-expanded="true">
+          <span>Step-by-Step Guides</span>
+          <span class="nav-chevron" aria-hidden="true">v</span>
+        </button>
+        <div class="nav-items">
+          <a href="#guide-hello" data-keywords="first app hello cli run build step by step">1. First CLI App</a>
+          <a href="#guide-api" data-keywords="api rest sqlite todo scaffold new api curl server">2. Build a REST API + SQLite</a>
+          <a href="#guide-python" data-keywords="python ctypes plugin dylib so accelerate speed">3. Python Accelerator Plugin</a>
+          <a href="#guide-cross" data-keywords="linux windows cross os ditc clang install portable">4. Linux &amp; Windows Setup</a>
+        </div>
+
+        <button class="nav-group-btn" type="button" aria-expanded="true">
           <span>Performance &amp; Apps</span>
           <span class="nav-chevron" aria-hidden="true">v</span>
         </button>
@@ -711,6 +722,109 @@ f0 &gt;v@i S p c4&lt;i&gt; #20 #22 S p c4&lt;i&gt; #10 #5 p T0&lt;i&gt; #21</cod
 ./dit cross linux-arm64 examples/math.dt build/math_a64.o
 ./dit check-cross</code></pre>
         </div>
+      </section>
+
+      <section id="guide-hello" class="doc-section">
+        <div class="section-meta">Step-by-Step Guide 1</div>
+        <h2>Build &amp; Run Your First CLI App</h2>
+        <p>Start with zero external package managers. On macOS ARM64, <code>./dit</code> builds the pure-assembly compiler automatically. On Linux/other systems with <code>clang</code>, it bootstraps the portable self-hosted <code>compiler/ditc.ll</code>.</p>
+        <div class="code-block">
+          <div class="code-head"><span>shell</span><button class="copy-btn" type="button" aria-label="Copy first app commands">Copy</button></div>
+          <pre><code># 1. Clone the repository
+git clone https://github.com/ditlang/Dit.git
+cd Dit
+
+# 2. Write a minimal program (hello.dt)
+printf 'f0 &gt;v@i P"Hello, Dit!\\n"\n' &gt; hello.dt
+
+# 3. Check types &amp; effects, then run it
+./dit check hello.dt
+./dit run hello.dt
+
+# 4. Compile a standalone native binary (~16 KB on macOS ARM64)
+./dit build hello.dt build/hello
+./build/hello</code></pre>
+        </div>
+        <div class="callout">Prefer readable syntax? Write a <code>.dts</code> file with <code>//</code> comments and <code>for</code> loops — <code>./dit run app.dts</code> desugars it automatically.</div>
+      </section>
+
+      <section id="guide-api" class="doc-section">
+        <div class="section-meta">Step-by-Step Guide 2</div>
+        <h2>Build a Cross-Platform REST API + SQLite</h2>
+        <p>The fastest way to ship an HTTP API with Dit is scaffolding the built-in template. Pure Dit handles routing, status codes, ID parsing, and state transitions, while a tiny POSIX/Winsock2 C host connects sockets and parameterized SQLite3 queries.</p>
+        <div class="code-block">
+          <div class="code-head"><span>shell</span><button class="copy-btn" type="button" aria-label="Copy API scaffold commands">Copy</button></div>
+          <pre><code># 1. Scaffold a new API project (Go-simple)
+./dit new api my-api
+
+# 2. Build logic.dt (--lib) + link SQLite host + start server on :8080
+sh my-api/run.sh</code></pre>
+        </div>
+        <p>In another terminal, test the CRUD endpoints:</p>
+        <div class="code-block">
+          <div class="code-head"><span>shell</span><button class="copy-btn" type="button" aria-label="Copy curl API test commands">Copy</button></div>
+          <pre><code># Health check
+curl http://127.0.0.1:8080/health
+
+# Create a todo
+curl -X POST http://127.0.0.1:8080/todos \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Try Dit"}'
+
+# List all todos
+curl http://127.0.0.1:8080/todos
+
+# Toggle done status (replace 1 with returned id)
+curl -X PATCH http://127.0.0.1:8080/todos/1
+
+# Delete a todo
+curl -X DELETE http://127.0.0.1:8080/todos/1</code></pre>
+        </div>
+        <div class="two-col">
+          <div class="panel">
+            <h3>What you customize</h3>
+            <p>Edit <code>my-api/logic.dt</code> to change route matching, HTTP statuses, or validation rules. Run <code>./dit check my-api/logic.dt</code> before restarting <code>sh my-api/run.sh</code>.</p>
+          </div>
+          <div class="panel">
+            <h3>Binary &amp; RAM footprint</h3>
+            <p>On macOS ARM64, the compiled <code>api-server</code> is <strong>~35 KB</strong> with <strong>~1.9 MB RSS</strong> under load. Pure-Dit zero-C HTTP is also available in <code>examples/fast_api.dt</code> (macOS ARM64).</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="guide-python" class="doc-section">
+        <div class="section-meta">Step-by-Step Guide 3</div>
+        <h2>Accelerate Python with a Dit Micro-Plugin</h2>
+        <p>Compile any pure Dit function into a native shared library (<code>.dylib</code> on macOS, <code>.so</code> on Linux) and call it directly from Python via <code>ctypes</code> — no Cython or Rust toolchain required.</p>
+        <div class="code-block">
+          <div class="code-head"><span>shell</span><button class="copy-btn" type="button" aria-label="Copy plugin build commands">Copy</button></div>
+          <pre><code># 1. Build a native shared library from Dit
+./dit build --plugin apps/py-accel/accel.dt build/libaccel.dylib
+
+# 2. Run the Python ctypes demo (compares pure Python vs Dit)
+python3 apps/py-accel/bench.py</code></pre>
+        </div>
+        <div class="callout">In the bundled <code>apps/py-accel</code> benchmark on Apple Silicon, the 16.5 KB Dit plugin runs <code>sum_range_mod</code> <strong>10.9&times; faster</strong> and <code>count_primes</code> <strong>9.3&times; faster</strong> than pure Python.</div>
+      </section>
+
+      <section id="guide-cross" class="doc-section">
+        <div class="section-meta">Step-by-Step Guide 4</div>
+        <h2>Install &amp; Build on Linux / Windows</h2>
+        <p>Outside macOS ARM64, Dit uses its fixed-point self-hosted LLVM IR compiler (<code>compiler/ditc.ll</code>). The unified <code>./dit</code> CLI strips <code>#</code> comments, pipes source to <code>build/ditc</code>, and automatically removes <code>@main</code> for <code>--lib</code> and <code>--plugin</code> builds.</p>
+        <div class="code-block">
+          <div class="code-head"><span>shell</span><button class="copy-btn" type="button" aria-label="Copy cross OS setup commands">Copy</button></div>
+          <pre><code># Prerequisites: clang + sqlite3 dev headers (e.g. libsqlite3-dev)
+git clone https://github.com/ditlang/Dit.git
+cd Dit
+
+# Optional: install dit-bin / ditc into /usr/local/bin
+sh tools/install.sh
+
+# Same workflow as macOS — ./dit uses ditc + clang automatically
+./dit new api my-api
+sh my-api/run.sh</code></pre>
+        </div>
+        <div class="callout"><strong>Status note:</strong> <code>compiler/ditc.ll</code>, the <code>--lib</code> LLVM path, and Linux <code>epoll</code> cross-assembly are verified locally on macOS ARM64. Direct runtime execution on physical Linux and Windows hosts is still pending verification on native runners.</div>
       </section>
 
       <section id="apps" class="doc-section">
