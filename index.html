@@ -141,6 +141,7 @@
           <a href="#guide-api" data-keywords="api rest sqlite todo scaffold new api curl server">2. Build a REST API + SQLite</a>
           <a href="#guide-python" data-keywords="python ctypes plugin dylib so accelerate speed">3. Python Accelerator Plugin</a>
           <a href="#guide-cross" data-keywords="linux windows cross os ditc clang install portable">4. Linux &amp; Windows Setup</a>
+          <a href="#guide-debug" data-keywords="debug dwarf lldb gdb trace step fuzz check-fix">5. 3-Step Debugging</a>
         </div>
 
         <button class="nav-group-btn" type="button" aria-expanded="true">
@@ -825,6 +826,27 @@ sh tools/install.sh
 sh my-api/run.sh</code></pre>
         </div>
         <div class="callout"><strong>Status note:</strong> <code>compiler/ditc.ll</code>, the <code>--lib</code> LLVM path, and Linux <code>epoll</code> cross-assembly are verified locally on macOS ARM64. Direct runtime execution on physical Linux and Windows hosts is still pending verification on native runners.</div>
+      </section>
+
+      <section id="guide-debug" class="doc-section">
+        <div class="section-meta">Step-by-Step Guide 5</div>
+        <h2>3-Step Debugging Workflow</h2>
+        <p>Keep release binaries tiny (16–35 KB) and opt into DWARF source-line symbols (<code>.file</code>/<code>.loc</code>) only while debugging.</p>
+        <div class="code-block">
+          <div class="code-head"><span>shell</span><button class="copy-btn" type="button" aria-label="Copy debugging commands">Copy</button></div>
+          <pre><code># 1. Static check with actionable fix hints (types, effects, moves)
+./dit check-fix app.dt
+
+# 2. Trace execution step-by-step or decode exit-2 runtime traps
+./dit step app.dt
+./dit trace app.dt
+
+# 3. Opt-in DWARF .loc symbols for lldb/gdb + edge-case fuzzing
+./dit build --debug app.dt build/app_dbg
+lldb build/app_dbg
+./dit fuzz app.dt --fn 0 --iters 200</code></pre>
+        </div>
+        <div class="callout"><code>--debug</code> also works with <code>--lib</code> and <code>--plugin</code> builds so crashes inside C-ABI libraries map back to <code>_dit_f&lt;id&gt;</code> lines in your <code>.dt</code> source.</div>
       </section>
 
       <section id="apps" class="doc-section">
