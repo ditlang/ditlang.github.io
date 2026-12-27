@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Dit Language Documentation and Tutorial</title>
-  <meta name="description" content="Official documentation and tutorial for Dit (v0.13.0-alpha), an ultra-compact AI-native systems programming language bootstrapped in pure ARM64 assembly.">
+  <title>Dit Language Documentation and Complete Tutorial</title>
+  <meta name="description" content="Complete tutorial and reference for Dit (v0.13.0-alpha): variables, data types, control flow, arrays, structs, memory safety, effects, concurrency, FFI, and benchmarks.">
   <link rel="icon" type="image/png" href="assets/dit-logo.png">
   <link rel="stylesheet" href="style.css">
   <script src="app.js" defer></script>
@@ -14,314 +14,585 @@
 
   <header class="site-header">
     <div class="header-inner">
-      <a class="brand" href="#top">
-        <img src="assets/dit-logo.png" alt="Dit language logo" width="32" height="32">
-        <span>Dit Docs</span>
-      </a>
-      <nav id="primary-nav" class="nav-links" aria-label="Primary">
-        <a href="#install">Install</a>
-        <a href="#tutorial">Tutorial</a>
-        <a href="#reference">Reference</a>
-        <a href="#benchmarks">Benchmarks</a>
-        <a href="#apps">Sample Apps</a>
-      </nav>
+      <div class="header-left">
+        <button id="sidebar-toggle" class="icon-btn sidebar-toggle" type="button" aria-label="Toggle documentation menu" aria-expanded="false" aria-controls="sidebar">Menu</button>
+        <a class="brand" href="#overview">
+          <img src="assets/dit-logo.png" alt="Dit language logo" width="32" height="32">
+          <span>Dit Docs</span>
+        </a>
+      </div>
       <div class="header-actions">
+        <a class="header-repo" href="https://github.com/ditlang/Dit">github.com/ditlang/Dit</a>
         <button id="theme-toggle" class="icon-btn" type="button" aria-label="Switch to light theme">Light</button>
-        <button id="menu-toggle" class="icon-btn menu-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="primary-nav">Menu</button>
       </div>
     </div>
   </header>
 
-  <main id="main" class="container">
-    <div id="top" class="hero">
-      <div>
-        <h1>Compact systems code built for AI agents and speed.</h1>
-        <p class="hero-lead">
-          Dit (<code>v0.13.0-alpha</code>) is bootstrapped in pure macOS ARM64 assembly with zero C runtime and self-hosted through portable LLVM IR. Learn the language, run real benchmarks, and build native binaries around 16 to 35 KB.
-        </p>
-        <div class="hero-actions">
-          <a class="btn-primary" href="#tutorial">Read the Tutorial</a>
-          <a class="btn-secondary" href="https://github.com/ditlang/Dit">View on GitHub</a>
-        </div>
-        <div class="code-block">
-          <div class="code-head">
-            <span>shell</span>
-            <button class="copy-btn" type="button" aria-label="Copy quickstart command">Copy</button>
+  <div class="docs-layout">
+    <aside id="sidebar" class="sidebar" aria-label="Documentation navigation">
+      <div class="sidebar-search-wrap">
+        <label class="sr-only" for="sidebar-search">Search documentation topics</label>
+        <input id="sidebar-search" class="sidebar-search" type="search" placeholder="Search topics..." autocomplete="off">
+      </div>
+      <div id="sidebar-empty" class="sidebar-empty">No matching topics found.</div>
+
+      <nav class="nav-group" aria-label="Getting Started">
+        <div class="nav-group-title">Getting Started</div>
+        <a href="#overview" data-keywords="intro home alpha">Overview</a>
+        <a href="#install" data-keywords="setup macos linux windows clang llvm">Install &amp; Bootstrap</a>
+        <a href="#cli" data-keywords="commands wrapper cargo run build test trace">Unified ./dit CLI</a>
+      </nav>
+
+      <nav class="nav-group" aria-label="Language Basics">
+        <div class="nav-group-title">Language Basics</div>
+        <a href="#syntax" data-keywords="prefix polish notation hello world">Syntax &amp; Hello World</a>
+        <a href="#comments" data-keywords="hash inline sugar map render">Comments</a>
+        <a href="#variables" data-keywords="let slot register w19 w26 L">Variables &amp; Slots</a>
+        <a href="#types" data-keywords="i32 bool void i64 f64 u8 float byte">Data Types</a>
+        <a href="#operators" data-keywords="math add sub mul div checked overflow compare">Operators &amp; Checked Math</a>
+      </nav>
+
+      <nav class="nav-group" aria-label="Control Flow">
+        <div class="nav-group-title">Control Flow</div>
+        <a href="#conditionals" data-keywords="if else branch sequence S">If / Else &amp; Sequences</a>
+        <a href="#loops" data-keywords="while W for range iteration">Loops (while &amp; for)</a>
+        <a href="#functions" data-keywords="recursion call arity f0 c0">Functions &amp; Recursion</a>
+        <a href="#sugar" data-keywords="dts preprocessor array literal f64">Ergonomic Sugar (.dts)</a>
+      </nav>
+
+      <nav class="nav-group" aria-label="Data Structures">
+        <div class="nav-group-title">Data Structures</div>
+        <a href="#arrays" data-keywords="heap alloc H bracket bounds">Heap &amp; Arrays</a>
+        <a href="#vec" data-keywords="list fixed dynamic V D G g push len">Vec (Fixed &amp; Dynamic)</a>
+        <a href="#structs" data-keywords="field record typed_struct">Structs &amp; Typed Structs</a>
+        <a href="#enums" data-keywords="option result ok err E e d">Enums &amp; Result</a>
+        <a href="#strings" data-keywords="utf8 byte-packed str_utils hashmap matrix">Strings, HashMap &amp; Matrix</a>
+      </nav>
+
+      <nav class="nav-group" aria-label="Memory and Safety">
+        <div class="nav-group-title">Memory &amp; Safety</div>
+        <a href="#memory-safety" data-keywords="raii scope k move M freelist rc borrow refcell">Ownership, RAII, Rc &amp; Borrow</a>
+        <a href="#diagnostics" data-keywords="check json trap exit trace debug">Diagnostics &amp; Error Traps</a>
+      </nav>
+
+      <nav class="nav-group" aria-label="Effects and Concurrency">
+        <div class="nav-group-title">Effects &amp; Concurrency</div>
+        <a href="#effects" data-keywords="io stdio fs file clock time net">Effects &amp; System I/O</a>
+        <a href="#concurrency" data-keywords="pthread thread mutex atomic kqueue epoll async">Threads, Mutex &amp; kqueue/epoll</a>
+      </nav>
+
+      <nav class="nav-group" aria-label="Advanced">
+        <div class="nav-group-title">Advanced</div>
+        <a href="#modules" data-keywords="import namespace u offset pkg fetch lock">Modules &amp; Packages</a>
+        <a href="#generics" data-keywords="mono trait monomorphize T I">Generics &amp; Traits</a>
+        <a href="#ffi" data-keywords="lib c-abi sqlite curl tls cross">C-ABI FFI &amp; Cross-Compile</a>
+      </nav>
+
+      <nav class="nav-group" aria-label="Performance and Apps">
+        <div class="nav-group-title">Performance &amp; Apps</div>
+        <a href="#benchmarks" data-keywords="rust go python speed rss memory http sqlite">Benchmarks</a>
+        <a href="#apps" data-keywords="todo-api http-client fast_api examples">Sample Applications</a>
+      </nav>
+    </aside>
+
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+    <main id="main" class="doc-main">
+      <div id="overview" class="hero">
+        <div>
+          <h1>Dit Language Tutorial &amp; Reference</h1>
+          <p class="hero-lead">
+            Dit (<code>v0.13.0-alpha</code>) is an ultra-compact, AI-native systems programming language bootstrapped in pure macOS ARM64 assembly (zero C runtime) and self-hosted through portable LLVM IR.
+          </p>
+          <div class="hero-actions">
+            <a class="btn-primary" href="#syntax">Start Tutorial</a>
+            <a class="btn-secondary" href="https://github.com/ditlang/Dit">Source Repository</a>
           </div>
-          <pre><code>git clone https://github.com/ditlang/Dit.git &amp;&amp; cd Dit
+        </div>
+        <div class="hero-art">
+          <img src="assets/dit-logo.png" alt="Dit terminal mascot logo" width="168" height="168" fetchpriority="high">
+        </div>
+      </div>
+
+      <div class="facts-strip" aria-label="Measured repository facts">
+        <div class="fact"><strong>0.13.0-alpha</strong><span>Active alpha release</span></div>
+        <div class="fact"><strong>16.5 KB</strong><span>Standalone native binary</span></div>
+        <div class="fact"><strong>143 / 143</strong><span>End-to-end tests passing</span></div>
+        <div class="fact"><strong>80 / 0 / 4</strong><span>Parity (pass/fail/unsupported)</span></div>
+      </div>
+
+      <section id="install" class="doc-section">
+        <div class="section-meta">Getting Started</div>
+        <h2>Install &amp; Bootstrap</h2>
+        <p>Dit runs natively on macOS Apple Silicon without <code>clang</code>, and runs on Linux, Windows, and x86_64 via its committed portable LLVM IR compiler (<code>compiler/ditc.ll</code>).</p>
+        <div class="two-col">
+          <div class="panel">
+            <h3>macOS Apple Silicon (native)</h3>
+            <p>Requires only Xcode Command Line Tools (<code>make</code>, <code>as</code>, <code>ld</code>).</p>
+            <div class="code-block">
+              <div class="code-head"><span>shell</span><button class="copy-btn" type="button" aria-label="Copy macOS install command">Copy</button></div>
+              <pre><code>git clone https://github.com/ditlang/Dit.git
+cd Dit
 ./dit run examples/hello.dt</code></pre>
-        </div>
-      </div>
-      <div class="hero-art">
-        <img src="assets/dit-logo.png" alt="Dit terminal mascot logo" width="240" height="240" fetchpriority="high">
-      </div>
-    </div>
-
-    <div class="facts-strip" aria-label="Measured project facts">
-      <div class="fact"><strong>0.13.0-alpha</strong><span>Current release line</span></div>
-      <div class="fact"><strong>16.5 KB</strong><span>Standalone native binary</span></div>
-      <div class="fact"><strong>143 / 143</strong><span>End-to-end tests passing</span></div>
-      <div class="fact"><strong>80 / 0 / 4</strong><span>Backend parity (pass/fail/unsupported)</span></div>
-    </div>
-
-    <section id="install">
-      <h2>Install and Bootstrap</h2>
-      <p class="section-intro">
-        Use the unified <code>./dit</code> CLI wrapper on macOS Apple Silicon, or compile the committed portable LLVM IR bootstrap on Linux and Windows.
-      </p>
-      <div class="two-col">
-        <div class="panel">
-          <h3>macOS Apple Silicon (native, no clang)</h3>
-          <p>Requires only Xcode Command Line Tools (<code>as</code>, <code>ld</code>, <code>make</code>). The wrapper auto-builds <code>build/dit</code> on first run.</p>
-          <div class="code-block">
-            <div class="code-head"><span>shell</span><button class="copy-btn" type="button" aria-label="Copy macOS install commands">Copy</button></div>
-            <pre><code>./dit run examples/hello.dt
-./dit build examples/hello.dt
-./dit test</code></pre>
+            </div>
           </div>
-        </div>
-        <div class="panel">
-          <h3>Linux / Windows / macOS (LLVM IR bootstrap)</h3>
-          <p>Compile <code>compiler/ditc.ll</code> with <code>clang</code> to get the fixed-point self-hosted compiler on any LLVM-supported OS.</p>
-          <div class="code-block">
-            <div class="code-head"><span>shell</span><button class="copy-btn" type="button" aria-label="Copy LLVM bootstrap commands">Copy</button></div>
-            <pre><code>clang -O3 -x ir compiler/ditc.ll -o ditc
+          <div class="panel">
+            <h3>Linux / Windows / macOS (LLVM IR)</h3>
+            <p>Build the self-hosted compiler on any platform with <code>clang</code>.</p>
+            <div class="code-block">
+              <div class="code-head"><span>shell</span><button class="copy-btn" type="button" aria-label="Copy LLVM bootstrap command">Copy</button></div>
+              <pre><code>clang -O3 -x ir compiler/ditc.ll -o ditc
 printf '%s\n' 'f0 ii&gt;i +01' | ./ditc &gt; add.ll
 clang -O3 -x ir -c add.ll -o add.o</code></pre>
+            </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <section id="tutorial">
-      <h2>Step-by-Step Tutorial</h2>
-      <p class="section-intro">
-        Dit uses prefix notation with no parentheses. Every top-level function follows the shape <code>f&lt;id&gt; &lt;params&gt;&gt;&lt;ret&gt;[@&lt;eff&gt;] &lt;body&gt;</code>, and lines starting with <code>#</code> are comments.
-      </p>
+      <section id="cli" class="doc-section">
+        <div class="section-meta">Getting Started</div>
+        <h2>Unified <code>./dit</code> CLI</h2>
+        <p>One POSIX shell wrapper combines the native compiler, test runner, package helper, preprocessor, cross-compiler, FFI linker, and LSP server. If <code>build/dit</code> is missing, it runs <code>make</code> automatically.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Command</th><th>Purpose</th></tr></thead>
+            <tbody>
+              <tr><td><code>./dit run &lt;file.dt&gt;</code></td><td>Check, compile, link, and execute native binary</td></tr>
+              <tr><td><code>./dit build [--lib] &lt;file.dt&gt; [out]</code></td><td>Compile executable (or C-ABI object without <code>_main</code>)</td></tr>
+              <tr><td><code>./dit check [--json] &lt;file.dt&gt;</code></td><td>Validate syntax, types, effects, moves, and slot bounds</td></tr>
+              <tr><td><code>./dit test [file.dt]</code></td><td>Run inline <code>t&lt;id&gt;</code> tests, or the full 143-test suite</td></tr>
+              <tr><td><code>./dit trace &lt;file.dt&gt;</code></td><td>Run with decoded hints for compile and exit-2 runtime traps</td></tr>
+              <tr><td><code>./dit watch &lt;file.dt&gt;</code></td><td>Native Darwin <code>kqueue</code> hot-reload watcher</td></tr>
+              <tr><td><code>./dit init | list | add | fetch | lock | verify</code></td><td>Local manifest, git fetch, and SHA-256 <code>dit.lock</code></td></tr>
+              <tr><td><code>./dit sugar &lt;file.dts&gt;</code></td><td>Lower <code>for</code>, array literals, <code>f64()</code>, and inline comments</td></tr>
+              <tr><td><code>./dit mono &lt;file.dt&gt;</code></td><td>Monomorphize generics (<code>A</code>/<code>B</code>) and traits (<code>T</code>/<code>I</code>)</td></tr>
+              <tr><td><code>./dit cross &lt;target&gt; &lt;file.dt&gt; &lt;out&gt;</code></td><td>Cross-compile via LLVM IR and <code>clang --target</code></td></tr>
+              <tr><td><code>./dit check-cross</code></td><td>Verify Linux AArch64, x86_64, and <code>epoll</code> assembly</td></tr>
+              <tr><td><code>./dit ffi &lt;mod.dt&gt; &lt;drv.c&gt; &lt;out&gt; ...</code></td><td>Link Dit <code>--lib</code> with C drivers or libraries (SQLite, libcurl)</td></tr>
+              <tr><td><code>./dit render | pack | compact | expand</code></td><td>Convert between <code>.dt</code>, <code>.dtu</code>, and Rust-like human view</td></tr>
+              <tr><td><code>./dit lsp</code></td><td>Minimal zero-dependency stdio LSP server</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
 
-      <div class="step-list">
-        <article class="step">
-          <div class="step-meta">Step 1</div>
-          <h3>Hello World and Effects</h3>
-          <p>Side effects are declared explicitly after the return type. Printing to stdout requires <code>@i</code>; omitting it is rejected by <code>./dit check</code>.</p>
-          <div class="code-block">
-            <div class="code-head"><span>hello.dt</span><button class="copy-btn" type="button" aria-label="Copy hello.dt example">Copy</button></div>
-            <pre><code># Hello World in Dit
+      <section id="syntax" class="doc-section">
+        <div class="section-meta">Language Basics</div>
+        <h2>Syntax &amp; Hello World</h2>
+        <p>Dit uses <strong>prefix notation without parentheses</strong>. Every operator precedes its arguments, which eliminates ambiguity and cuts token count compared to brace-heavy languages. Every function declaration has the form:</p>
+        <div class="code-block">
+          <div class="code-head"><span>shape</span><button class="copy-btn" type="button" aria-label="Copy function shape">Copy</button></div>
+          <pre><code>f&lt;id&gt; &lt;param_types&gt;&gt;&lt;return_type&gt;[@&lt;effects&gt;] &lt;body_expr&gt;</code></pre>
+        </div>
+        <p>A standalone program starts at <code>f0 &gt;v@i</code> (no parameters, returns void <code>v</code>, declares stdio effect <code>@i</code>).</p>
+        <div class="code-block">
+          <div class="code-head"><span>hello.dt</span><button class="copy-btn" type="button" aria-label="Copy hello.dt">Copy</button></div>
+          <pre><code># Print text to stdout
 f0 &gt;v@i P"Hello, Dit!\n"</code></pre>
-          </div>
-          <p>Run it with <code>./dit run hello.dt</code>. For human-friendly syntax, inspect the rendered view with <code>./dit render examples/loop.dt examples/loop.dt.map</code>.</p>
-        </article>
+        </div>
+        <p>Run <code>./dit render examples/loop.dt examples/loop.dt.map</code> whenever you want to read or edit a Rust-like view, then pack it back with <code>./dit pack</code>.</p>
+      </section>
 
-        <article class="step">
-          <div class="step-meta">Step 2</div>
-          <h3>Variables, While Loops, and Sequences</h3>
-          <p>Local slots <code>0</code> through <code>7</code> are register-allocated (<code>w19..w26</code> on ARM64). Use <code>L</code> to assign, <code>W</code> for loops, and <code>S</code> to sequence two expressions.</p>
-          <div class="code-block">
-            <div class="code-head"><span>loop.dt</span><button class="copy-btn" type="button" aria-label="Copy loop.dt example">Copy</button></div>
-            <pre><code># Sum integers from 1 to 5 (prints 15)
+      <section id="comments" class="doc-section">
+        <div class="section-meta">Language Basics</div>
+        <h2>Comments</h2>
+        <p>In canonical <code>.dt</code> files, a line starting with <code>#</code> is a comment. Inside an expression, <code>#&lt;number&gt;</code> is an integer literal, not a comment.</p>
+        <div class="code-block">
+          <div class="code-head"><span>comments.dt</span><button class="copy-btn" type="button" aria-label="Copy comments.dt">Copy</button></div>
+          <pre><code># This whole line is a comment
+f0 &gt;v@i p #42</code></pre>
+        </div>
+        <p>For inline comments (<code>// ...</code> or <code>; ...</code>), write a <code>.dts</code> file and pass it through <code>./dit sugar</code>:</p>
+        <div class="code-block">
+          <div class="code-head"><span>inline.dts</span><button class="copy-btn" type="button" aria-label="Copy inline.dts">Copy</button></div>
+          <pre><code>f0 &gt;v@i p #42 // prints 42
+f1 &gt;i #7      ; returns 7</code></pre>
+        </div>
+      </section>
+
+      <section id="variables" class="doc-section">
+        <div class="section-meta">Language Basics</div>
+        <h2>Variables &amp; Register Slots</h2>
+        <p>Dit has <strong>8 local slots per function</strong>, numbered <code>0</code> through <code>7</code>. On ARM64, they map directly to callee-saved registers <code>w19..w26</code> with zero stack spill overhead.</p>
+        <ul>
+          <li>Parameters occupy slots <code>0</code>, <code>1</code>, <code>2</code>, <code>3</code> (up to 4 parameters).</li>
+          <li>Assign or update a slot with <code>L&lt;slot&gt; &lt;expr&gt;</code>.</li>
+          <li>Read a slot by writing its digit directly (e.g. <code>0</code>, <code>1</code>, <code>7</code>).</li>
+          <li>Need more than 8 values? Store them in a heap struct or array using <code>H</code>, <code>[</code>, and <code>]</code>.</li>
+        </ul>
+        <div class="code-block">
+          <div class="code-head"><span>vars.dt</span><button class="copy-btn" type="button" aria-label="Copy vars.dt">Copy</button></div>
+          <pre><code># Assign slot 0 = 10, slot 1 = 32, print slot 0 + slot 1 (42)
+f0 &gt;v@i S L0 #10 S L1 #32 p + 0 1
+
+# Reassign slot 0 from 10 to 15
+f1 &gt;i S L0 #10 S L0 + 0 #5 0</code></pre>
+        </div>
+      </section>
+
+      <section id="types" class="doc-section">
+        <div class="section-meta">Language Basics</div>
+        <h2>Data Types</h2>
+        <p>Dit keeps its core type system tiny for compact signatures, while providing hardware-backed <code>f64</code>, byte-packed <code>u8</code>, and 64-bit math via dedicated opcodes and <code>std/</code> modules.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Type</th><th>Representation</th><th>How to Use</th></tr></thead>
+            <tbody>
+              <tr><td><code>i</code> (<code>i32</code>)</td><td>Signed 32-bit integer</td><td>Literals <code>#42</code>, <code>#-7</code>; default numeric type</td></tr>
+              <tr><td><code>b</code> (<code>bool</code>)</td><td>Boolean (from comparisons)</td><td>Produced by <code>= ! &lt; &gt;</code>, consumed by <code>~</code> and <code>W</code></td></tr>
+              <tr><td><code>v</code> (<code>void</code>)</td><td>No return value</td><td>Used for <code>f0 &gt;v@i</code>, <code>L</code>, <code>[</code>, <code>P</code>, <code>p</code>, <code>W</code></td></tr>
+              <tr><td><code>i64</code></td><td>64-bit integer</td><td><code>K a b c</code> (fused <code>(a*b)/c</code>) and <code>std/i64.dt</code></td></tr>
+              <tr><td><code>f64</code></td><td>Hardware IEEE-754 double</td><td><code>J &lt;op&gt; &lt;a&gt; &lt;b&gt; &lt;dst&gt;</code> (2 slots / 8 bytes); <code>f64(3.5, slot)</code> in <code>.dts</code></td></tr>
+              <tr><td><code>u8</code></td><td>Byte-packed unsigned byte</td><td><code>U &lt;op&gt; &lt;base&gt; &lt;off&gt; &lt;val&gt;</code> (1 byte/byte, 4x denser than <code>i32</code>)</td></tr>
+              <tr><td>Fixed-point</td><td>Scaled decimal integer</td><td><code>std/fixed.dt</code> and <code>std/float_soft.dt</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>Hardware IEEE-754 <code>f64</code> (<code>J</code>) and Byte-Packed <code>u8</code> (<code>U</code>)</h3>
+        <div class="code-block">
+          <div class="code-head"><span>float_and_bytes.dt</span><button class="copy-btn" type="button" aria-label="Copy float_and_bytes.dt">Copy</button></div>
+          <pre><code># J ops: 0=from_i32, 1=to_i32, 2=add, 3=sub, 4=mul, 5=div, 6=sqrt, 7=lt
+# Compute sqrt(2 + 3) * 1000 -&gt; 2236
+f0 &gt;v@i S L0 H#16 S J#0 #2 #0 #0 S J#0 #3 #0 #2 S J#2 #0 #2 #4 S J#6 #4 #0 #6 S J#0 #1000 #0 #8 S J#4 #6 #8 #10 S p J#1 #10 #0 #0 S L7 U#0 #12 #0 #65 S p U#1 #12 #0 #0</code></pre>
+        </div>
+        <p class="note"><strong>Backend parity:</strong> Both <code>J</code> and <code>U</code> work identically across native ARM64 (<code>src/dit.s</code>), <code>dit llvm</code>, and self-hosted <code>compiler/ditc.ll</code>.</p>
+      </section>
+
+      <section id="operators" class="doc-section">
+        <div class="section-meta">Language Basics</div>
+        <h2>Operators &amp; Checked Math</h2>
+        <p>Arithmetic and comparison operators are all single-character prefix tokens. Checked variants trap safely on overflow or division by zero instead of wrapping silently.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Operator</th><th>Meaning</th><th>Example</th></tr></thead>
+            <tbody>
+              <tr><td><code>+ - * /</code></td><td>Standard <code>i32</code> arithmetic</td><td><code>+ #10 #5</code> evaluates to <code>15</code></td></tr>
+              <tr><td><code>+? -? *? /?</code></td><td>Checked arithmetic (overflow / div-zero safe)</td><td><code>/? #10 #0</code> returns <code>none</code></td></tr>
+              <tr><td><code>= ! &lt; &gt;</code></td><td>Equal, not-equal, less-than, greater-than</td><td><code>&lt; 0 #10</code> returns bool <code>b</code></td></tr>
+              <tr><td><code>K a b c</code></td><td>64-bit fused <code>(a * b) / c</code> (traps on <code>c == 0</code>)</td><td><code>K #1000000 #1000000 #1000</code> = <code>1000000000</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="conditionals" class="doc-section">
+        <div class="section-meta">Control Flow</div>
+        <h2>If / Else &amp; Sequences</h2>
+        <p>Use <code>~ &lt;cond&gt; &lt;then&gt; &lt;else&gt;</code> for branching. Both branches must have the same type. Use <code>S &lt;first&gt; &lt;second&gt;</code> to execute two expressions in order; the value of <code>S</code> is the value of its second expression.</p>
+        <div class="code-block">
+          <div class="code-head"><span>branch.dt</span><button class="copy-btn" type="button" aria-label="Copy branch.dt">Copy</button></div>
+          <pre><code># max(a, b)
+f0 ii&gt;i ~ &gt; 0 1 0 1
+
+# abs(x)
+f1 i&gt;i ~ &lt; 0 #0 - #0 0 0
+
+# Sequence: assign, print, then print negative
+f2 &gt;v@i S p #42 p #-7</code></pre>
+        </div>
+      </section>
+
+      <section id="loops" class="doc-section">
+        <div class="section-meta">Control Flow</div>
+        <h2>Loops (<code>while</code> and <code>for</code>)</h2>
+        <p>In canonical <code>.dt</code>, loops use <code>W &lt;cond&gt; &lt;body&gt;</code>. The condition must be a boolean expression (<code>=</code>, <code>!</code>, <code>&lt;</code>, <code>&gt;</code>). Remember to update the loop counter inside the body.</p>
+        <div class="code-block">
+          <div class="code-head"><span>while_loop.dt</span><button class="copy-btn" type="button" aria-label="Copy while_loop.dt">Copy</button></div>
+          <pre><code># Sum integers 1..5 -&gt; 15
 f0 &gt;v@i S L0#1 S L1#0 S W&lt;0#6 S L1+10 L0+0#1 p 1</code></pre>
-          </div>
-          <p>Want inline comments, <code>for</code> loops, array literals, or decimal float syntax? Pass a <code>.dts</code> file through <code>./dit sugar</code>.</p>
-          <div class="code-block">
-            <div class="code-head"><span>sugar.dts</span><button class="copy-btn" type="button" aria-label="Copy sugar.dts example">Copy</button></div>
-            <pre><code>f0 &gt;v@i S L1 #0 S for 0 in 1..6 { L1 + 1 0 } p 1 // prints 15</code></pre>
-          </div>
-        </article>
+        </div>
+        <p>In <code>.dts</code> files processed with <code>./dit sugar</code>, you can write range-based <code>for</code> loops directly:</p>
+        <div class="code-block">
+          <div class="code-head"><span>for_loop.dts</span><button class="copy-btn" type="button" aria-label="Copy for_loop.dts">Copy</button></div>
+          <pre><code>f0 &gt;v@i S L1 #0 S for 0 in 1..6 { L1 + 1 0 } p 1 // 15</code></pre>
+        </div>
+      </section>
 
-        <article class="step">
-          <div class="step-meta">Step 3</div>
-          <h3>Functions, Recursion, and Module Imports</h3>
-          <p>Functions support IDs <code>f0..f255</code> and arities 0 to 4. Import modules with <code>u &lt;path&gt; [+offset]</code> to isolate colliding function IDs.</p>
-          <div class="code-block">
-            <div class="code-head"><span>app.dt</span><button class="copy-btn" type="button" aria-label="Copy app.dt example">Copy</button></div>
-            <pre><code>u std/matrix.dt +10
-# matrix 3x4, set (2,3) = 99, read back (2,3) and OOB (5,0) -&gt; -1
-f0 &gt;v@i S L0 c10 #3 #4 S L7 c13 0 #2 #3 #99 S p c14 0 #2 #3 p c14 0 #5 #0</code></pre>
-          </div>
-        </article>
+      <section id="functions" class="doc-section">
+        <div class="section-meta">Control Flow</div>
+        <h2>Functions &amp; Recursion</h2>
+        <p>The native compiler supports up to <strong>256 functions</strong> (<code>f0..f255</code>) with 0 to 4 parameters each. Call a function with <code>c&lt;id&gt; &lt;args...&gt;</code>. Recursion works out of the box.</p>
+        <div class="code-block">
+          <div class="code-head"><span>recursion.dt</span><button class="copy-btn" type="button" aria-label="Copy recursion.dt">Copy</button></div>
+          <pre><code># Tail-recursive sum_to(n, acc)
+f1 ii&gt;i ~ = 0 #0 1 c1 - 0 #1 + 1 0
+f0 &gt;v@i p c1 #100 #0</code></pre>
+        </div>
+        <p>Add inline unit tests right inside the same file with <code>t&lt;id&gt; &lt;fn_id&gt; &lt;arg0&gt; &lt;arg1&gt; &lt;expected&gt;</code>, then run <code>./dit test file.dt</code>.</p>
+      </section>
 
-        <article class="step">
-          <div class="step-meta">Step 4</div>
-          <h3>Dynamic Heap, Bounds Checks, Float64, and Byte-Packed u8</h3>
-          <p><code>H</code> allocates from a dynamic OS heap (512 MB virtual reservation on macOS ARM64 with in-place <code>mprotect</code> commit; <code>calloc</code>/<code>realloc</code> in LLVM IR). Out-of-bounds accesses trap cleanly with exit code <code>2</code>.</p>
-          <div class="code-block">
-            <div class="code-head"><span>memory_and_float.dt</span><button class="copy-btn" type="button" aria-label="Copy memory and float example">Copy</button></div>
-            <pre><code># Dynamic Vec auto-resizes beyond 256 KB
-# Hardware IEEE-754 f64 uses J; byte-packed u8 uses U
-f0 &gt;v@i S L0 H#16 S J#0 #2 #0 #0 S J#6 #0 #0 #2 S J#0 #1000 #0 #4 S J#4 #2 #4 #6 p J#1 #6 #0 #0</code></pre>
-          </div>
-          <p>Use <code>./dit trace file.dt</code> to run with decoded hints for compile errors (exit <code>1</code>) and runtime safety traps (exit <code>2</code>).</p>
-        </article>
+      <section id="sugar" class="doc-section">
+        <div class="section-meta">Control Flow</div>
+        <h2>Ergonomic Sugar (<code>.dts</code>)</h2>
+        <p><code>tools/dit-sugar.py</code> (invoked via <code>./dit sugar &lt;file.dts&gt;</code>) lowers developer-friendly syntax into canonical <code>.dt</code> with zero runtime cost:</p>
+        <div class="code-block">
+          <div class="code-head"><span>demo.dts</span><button class="copy-btn" type="button" aria-label="Copy demo.dts">Copy</button></div>
+          <pre><code>f0 &gt;v@i S L1 #0 S for 0 in 1..6 { L1 + 1 0 } S p 1 S let 2 = [10, 20, 30] S p + ]2 + ]+ 2 #1 ]+ 2 #2 S L3 H#16 S f64(3.5, 0) S f64(2.0, 4) S J#4 #0 #4 #8 S J#0 #100 #0 #10 S J#4 #8 #10 #12 p J#1 #12 #0 #0 // 15, 60, 700</code></pre>
+        </div>
+        <div class="code-block">
+          <div class="code-head"><span>shell</span><button class="copy-btn" type="button" aria-label="Copy sugar run command">Copy</button></div>
+          <pre><code>./dit sugar demo.dts &gt; demo.dt &amp;&amp; ./dit run demo.dt</code></pre>
+        </div>
+      </section>
 
-        <article class="step">
-          <div class="step-meta">Step 5</div>
-          <h3>Concurrency: OS Threads, Mutex, Atomics, and kqueue</h3>
-          <p>Effect <code>@m</code> gates shared-memory OS pthreads, ARM64 <code>ldaxr</code>/<code>stlxr</code> mutexes, and atomic <code>fetch_add</code> via opcode <code>m</code>. Effect <code>@n</code> gates TCP sockets and the Darwin <code>kqueue</code> event loop (<code>o</code>). Linux zero-C <code>epoll</code> runtimes live in <code>compiler/ditc-linux-epoll-*.s</code>.</p>
-          <div class="code-block">
-            <div class="code-head"><span>threads.dt</span><button class="copy-btn" type="button" aria-label="Copy threads.dt example">Copy</button></div>
-            <pre><code># Spawn 4 threads, increment atomic counter (slot 0) and mutex counter (slot 2)
+      <section id="arrays" class="doc-section">
+        <div class="section-meta">Data Structures</div>
+        <h2>Dynamic Heap &amp; Arrays</h2>
+        <p><code>H &lt;n&gt;</code> allocates <code>n</code> consecutive <code>i32</code> slots from the dynamic OS heap and returns the base index. Write with <code>[ &lt;idx&gt; &lt;val&gt;</code> and read with <code>] &lt;idx&gt;</code>. Every access is 64-bit bounds-checked; negative allocations or out-of-bounds indices trap with exit code <code>2</code>.</p>
+        <div class="code-block">
+          <div class="code-head"><span>array.dt</span><button class="copy-btn" type="button" aria-label="Copy array.dt">Copy</button></div>
+          <pre><code># Allocate 4 slots, store 42 at [0] and 58 at [1], print sum (100)
+f0 &gt;v@i S L0 H#4 S [ 0 #42 S [ + 0 #1 #58 p + ]0 ]+ 0 #1</code></pre>
+        </div>
+        <p class="note"><strong>Dynamic growth:</strong> On macOS ARM64, the heap reserves 512 MB of virtual address space (<code>PROT_NONE</code>, zero physical RAM until touched) and commits pages in place via <code>mprotect</code>. In LLVM IR, it uses <code>calloc</code> and <code>realloc</code>.</p>
+      </section>
+
+      <section id="vec" class="doc-section">
+        <div class="section-meta">Data Structures</div>
+        <h2>Vec (Fixed &amp; Dynamic)</h2>
+        <ul>
+          <li><strong>Fixed-capacity Vec:</strong> <code>V &lt;cap&gt;</code> creates, <code>^ &lt;vec&gt; &lt;val&gt;</code> pushes (traps if full), <code>l &lt;vec&gt;</code> returns length.</li>
+          <li><strong>Dynamic auto-resizing Vec:</strong> <code>D &lt;cap&gt;</code> creates, <code>G &lt;vec&gt; &lt;val&gt;</code> pushes and doubles capacity automatically (in-place tail-extend when at heap top), <code>g &lt;vec&gt; &lt;idx&gt;</code> reads bounds-checked, <code>l &lt;vec&gt;</code> returns length.</li>
+        </ul>
+        <div class="code-block">
+          <div class="code-head"><span>vec_dyn.dt</span><button class="copy-btn" type="button" aria-label="Copy vec_dyn.dt">Copy</button></div>
+          <pre><code># Start at capacity 1, push 3 items (auto-resizes 1-&gt;2-&gt;4), print len &amp; item 2
+f0 &gt;v@i S L0 D#1 S G 0 #5 S G 0 #10 S G 0 #50 S p l 0 p g 0 #2</code></pre>
+        </div>
+      </section>
+
+      <section id="structs" class="doc-section">
+        <div class="section-meta">Data Structures</div>
+        <h2>Structs &amp; Typed Structs</h2>
+        <p>Use <code>: &lt;field_idx&gt; &lt;base&gt; &lt;val&gt;</code> to write a struct field and <code>. &lt;field_idx&gt; &lt;base&gt;</code> to read it.</p>
+        <div class="code-block">
+          <div class="code-head"><span>struct.dt</span><button class="copy-btn" type="button" aria-label="Copy struct.dt">Copy</button></div>
+          <pre><code># Point { x: i32, y: i32 } -&gt; prints 42
+f0 &gt;v@i S L0 H#2 S :0 0 #30 S :1 0 #12 p + .0 0 .1 0</code></pre>
+        </div>
+        <p>For runtime field type-tag checking (rejecting mismatched reads or writes with <code>-1</code>), import <code>std/typed_struct.dt</code>:</p>
+        <div class="code-block">
+          <div class="code-head"><span>typed_struct_demo.dt</span><button class="copy-btn" type="button" aria-label="Copy typed_struct_demo.dt">Copy</button></div>
+          <pre><code>u std/typed_struct.dt +10
+# 2 fields: field 0 tag=0 (i32), field 1 tag=1 (bool)
+f0 &gt;v@i S L0 c10 #2 S L7 c11 0 #0 #0 S L7 c11 0 #1 #1 S L7 c12 0 #0 #0 #42 S p c13 0 #0 #0 S p c12 0 #0 #1 #7 p c13 0 #0 #1</code></pre>
+        </div>
+      </section>
+
+      <section id="enums" class="doc-section">
+        <div class="section-meta">Data Structures</div>
+        <h2>Enums &amp; <code>Result</code></h2>
+        <p>Tagged enums allocate 2 slots (<code>[tag, payload]</code>): create with <code>E &lt;tag&gt; &lt;payload&gt;</code>, inspect tag with <code>e &lt;handle&gt;</code>, and extract payload with <code>d &lt;handle&gt;</code>.</p>
+        <p>Import <code>std/result_ext.dt</code> for <code>ok</code>, <code>err</code>, <code>is_ok</code>, <code>is_err</code>, <code>unwrap_or</code>, <code>unwrap_err</code>, and <code>result_and</code> (error propagation similar to <code>?</code>):</p>
+        <div class="code-block">
+          <div class="code-head"><span>result_demo.dt</span><button class="copy-btn" type="button" aria-label="Copy result_demo.dt">Copy</button></div>
+          <pre><code>u std/result_ext.dt +10
+# Prints: 1, 0, 1, 42, 9, 99, 9
+f0 &gt;v@i S L0 c10 #42 S L1 c11 #9 S p c12 0 S p c13 0 S p c13 1 S p c14 0 #0 S p c15 1 #0 S p c14 c16 0 c10 #99 #0 p c15 c16 1 c10 #99 #0</code></pre>
+        </div>
+      </section>
+
+      <section id="strings" class="doc-section">
+        <div class="section-meta">Data Structures</div>
+        <h2>Strings, HashMap &amp; 2D Matrix</h2>
+        <p>Dit ships compact, reusable data structures under <code>std/</code>:</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Module</th><th>Purpose</th></tr></thead>
+            <tbody>
+              <tr><td><code>std/string_u8.dt</code></td><td>Byte-packed UTF-8 <code>u8</code> String using opcode <code>U</code> (auto-resizes 2x, 4x denser than <code>i32</code>)</td></tr>
+              <tr><td><code>std/str_utils.dt</code></td><td><code>find_byte</code>, <code>count_byte</code>, <code>replace_byte</code>, <code>starts_with</code> on byte-packed strings</td></tr>
+              <tr><td><code>std/utf8.dt</code></td><td>1 to 4 byte UTF-8 validation, codepoint count, decode, and encode</td></tr>
+              <tr><td><code>std/hashmap.dt</code></td><td>Open-addressing <code>HashMap&lt;i32, i32&gt;</code> with auto-resize 2x at 75% load</td></tr>
+              <tr><td><code>std/matrix.dt</code></td><td>Bounds-checked 2D dynamic matrix (<code>mat_new</code>, <code>mat_set</code>, <code>mat_get</code>)</td></tr>
+              <tr><td><code>std/http.dt</code> / <code>std/json.dt</code></td><td>Lightweight HTTP request parser and JSON scanning helpers</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="memory-safety" class="doc-section">
+        <div class="section-meta">Memory &amp; Safety</div>
+        <h2>Ownership, RAII, <code>Rc</code> &amp; Borrow Checking</h2>
+        <ul>
+          <li><strong>Move checker (<code>M&lt;slot&gt;</code>):</strong> Static compile-time check that rejects use-after-move across expressions and branches.</li>
+          <li><strong>RAII Arena Scope (<code>k &lt;expr&gt;</code>):</strong> Saves the heap pointer before evaluating <code>expr</code> and reclaims all temporary allocations on exit in O(1).</li>
+          <li><strong>Per-object Free-list (<code>std/freelist.dt</code>):</strong> O(1) individual <code>pool_alloc</code> and <code>pool_free</code> inside the dynamic heap.</li>
+          <li><strong>Reference Counting (<code>std/rc.dt</code>):</strong> <code>rc_new</code>, <code>rc_clone</code>, <code>rc_count</code>, <code>rc_get</code>, and <code>rc_drop</code> preventing double-free and use-after-drop.</li>
+          <li><strong>Runtime Borrow Checker (<code>std/borrow.dt</code>):</strong> <code>RefCell</code>-style shared (<code>&amp;T</code>) and exclusive (<code>&amp;mut T</code>) borrows.</li>
+        </ul>
+        <div class="code-block">
+          <div class="code-head"><span>raii_scope.dt</span><button class="copy-btn" type="button" aria-label="Copy raii_scope.dt">Copy</button></div>
+          <pre><code># Reclaim 10,000 temporary slots on every loop iteration without growing RSS
+f0 &gt;v@i S L0 #0 S L1 #0 S W &lt; 0 #10 S L1 + 1 k S L2 H#10000 S [ 2 #42 ]2 L0 + 0 #1 p 1</code></pre>
+        </div>
+      </section>
+
+      <section id="diagnostics" class="doc-section">
+        <div class="section-meta">Memory &amp; Safety</div>
+        <h2>Diagnostics &amp; Error Traps</h2>
+        <p>Use <code>./dit check --json &lt;file.dt&gt;</code> for machine-readable diagnostics (ideal for AI agents and editors). Use <code>./dit trace &lt;file.dt&gt;</code> to decode runtime safety traps:</p>
+        <ul>
+          <li>Exit <code>0</code>: Program succeeded.</li>
+          <li>Exit <code>1</code>: Static type, effect, move, or syntax error (printed with line number).</li>
+          <li>Exit <code>2</code>: Runtime safety trap (array/Vec/<code>u8</code>/<code>f64</code> OOB, negative <code>H</code> allocation, <code>K</code> divide-by-zero, or invalid <code>J</code> op).</li>
+        </ul>
+      </section>
+
+      <section id="effects" class="doc-section">
+        <div class="section-meta">Effects &amp; Concurrency</div>
+        <h2>Effects &amp; System I/O</h2>
+        <p>Side effects must be declared after the return type. Calling an effectful opcode without its tag fails compilation cleanly.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Tag</th><th>Opcodes</th><th>Allowed Capabilities</th></tr></thead>
+            <tbody>
+              <tr><td><code>@i</code></td><td><code>P p q w I a A</code></td><td>Stdout, stdin, byte I/O, CLI <code>argc</code>/<code>argv</code></td></tr>
+              <tr><td><code>@f</code></td><td><code>R O</code></td><td>Read and write files</td></tr>
+              <tr><td><code>@t</code></td><td><code>T</code></td><td>Unix timestamp clock (seconds)</td></tr>
+              <tr><td><code>@n</code></td><td><code>N Z B Y r s x Q F o</code></td><td>TCP sockets, zero-copy send, HTTP, pre-fork, Darwin <code>kqueue</code></td></tr>
+              <tr><td><code>@m</code></td><td><code>m</code></td><td>OS pthreads, ARM64 atomic mutex, atomic load/store/fetch_add</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="concurrency" class="doc-section">
+        <div class="section-meta">Effects &amp; Concurrency</div>
+        <h2>Threads, Mutex, Atomics &amp; Async Event Loops</h2>
+        <p>Opcode <code>m &lt;op&gt; &lt;a&gt; &lt;b&gt;</code> (requires <code>@m</code>) provides real OS shared-memory pthreads (<code>0</code>=spawn <code>_dit_f1</code>, <code>7</code>=join), hardware ARM64 <code>ldaxr</code>/<code>stlxr</code> mutexes (<code>1</code>=lock, <code>2</code>=unlock), atomic <code>fetch_add</code> (<code>3</code>), and acquire/release load/store (<code>4</code>/<code>5</code>).</p>
+        <div class="code-block">
+          <div class="code-head"><span>threads.dt</span><button class="copy-btn" type="button" aria-label="Copy threads.dt">Copy</button></div>
+          <pre><code># 4 OS threads contending on atomic fetch_add (slot 0) and mutex counter (slot 2) -&gt; 8000, 8000
 f1 i&gt;i@m S L1 #0 S W &lt; 1 #2000 S L7 m #3 #0 #1 S L7 m #1 #1 #0 S [ #2 + ]#2 #1 S L7 m #2 #1 #0 L1 + 1 #1 #0
 f0 &gt;v@im S L0 H#8 S L7 m #5 #0 #0 S L7 m #5 #1 #0 S [ #2 #0 S L2 m #0 #1 #0 S L3 m #0 #2 #0 S L4 m #0 #3 #0 S L5 m #0 #4 #0 S L7 m #7 2 #0 S L7 m #7 3 #0 S L7 m #7 4 #0 S L7 m #7 5 #0 S p m #4 #0 #0 p ]#2</code></pre>
-          </div>
-        </article>
-
-        <article class="step">
-          <div class="step-meta">Step 6</div>
-          <h3>C-ABI FFI with <code>--lib</code> (SQLite &amp; TLS)</h3>
-          <p>Compile pure Dit modules without <code>_main</code> using <code>./dit build --lib</code> or <code>./dit llvm --lib</code>, then link with C, SQLite, or libcurl via <code>./dit ffi</code>.</p>
-          <div class="code-block">
-            <div class="code-head"><span>shell</span><button class="copy-btn" type="button" aria-label="Copy FFI build command">Copy</button></div>
-            <pre><code>./dit ffi apps/todo-api/logic.dt apps/todo-api/server.c build/todo-api -lsqlite3
-./dit ffi apps/http-client/logic.dt apps/http-client/client.c build/http-client -lcurl</code></pre>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <section id="reference">
-      <h2>Language and CLI Reference</h2>
-      <p class="section-intro">Core effect tags, opcodes, unified CLI subcommands, and standard library modules available in <code>v0.13.0-alpha</code>.</p>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr><th>Category</th><th>Syntax</th><th>Purpose</th></tr>
-          </thead>
-          <tbody>
-            <tr><td>Effects</td><td><code>@i @f @t @n @m</code></td><td>stdio, filesystem, clock, network/kqueue, threads/atomics</td></tr>
-            <tr><td>Arithmetic</td><td><code>+ - * / = ! &lt; &gt;</code></td><td>Standard ops; checked variants <code>+? -? *? /?</code></td></tr>
-            <tr><td>64-bit / Float</td><td><code>K</code> / <code>J</code></td><td>64-bit fused mul-div (div-zero traps) / IEEE-754 <code>f64</code></td></tr>
-            <tr><td>Control</td><td><code>S L W ~ c&lt;id&gt;</code></td><td>Sequence, let/assign, while, if/else, function call</td></tr>
-            <tr><td>Memory</td><td><code>H [ ] : . k M</code></td><td>Dynamic heap, array, struct, RAII arena scope, move check</td></tr>
-            <tr><td>Collections</td><td><code>V ^ l D G g E e d</code></td><td>Fixed Vec, dynamic auto-resizing Vec, tagged Enum</td></tr>
-            <tr><td>Bytes / I/O</td><td><code>U q w P p I R O T</code></td><td>Byte-packed <code>u8</code>, byte I/O, print, stdin, files, Unix time</td></tr>
-            <tr><td>Net / Async</td><td><code>N Z B Y r s x Q F o</code></td><td>TCP sockets, zero-copy send, pre-fork, Darwin kqueue</td></tr>
-            <tr><td>Concurrency</td><td><code>m &lt;op&gt; &lt;a&gt; &lt;b&gt;</code></td><td>pthreads (spawn/join), ARM64 mutex, atomic load/store/add</td></tr>
-          </tbody>
-        </table>
-      </div>
-
-      <h3>Unified <code>./dit</code> CLI</h3>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr><th>Command</th><th>Description</th></tr>
-          </thead>
-          <tbody>
-            <tr><td><code>./dit run &lt;file.dt&gt;</code></td><td>Check, compile, link, and execute native binary</td></tr>
-            <tr><td><code>./dit build [--lib] &lt;file.dt&gt; [out]</code></td><td>Build standalone binary or C-ABI object without <code>_main</code></td></tr>
-            <tr><td><code>./dit check [--json] &lt;file.dt&gt;</code></td><td>Static type, effect, move, and slot bounds checker</td></tr>
-            <tr><td><code>./dit test [file.dt]</code></td><td>Run inline <code>t&lt;id&gt;</code> tests, or full 143-test suite</td></tr>
-            <tr><td><code>./dit trace &lt;file.dt&gt;</code></td><td>Run with decoded compile error and exit-2 trap hints</td></tr>
-            <tr><td><code>./dit watch &lt;file.dt&gt;</code></td><td>Native <code>kqueue</code> hot-reload watcher</td></tr>
-            <tr><td><code>./dit init | list | add | fetch | lock | verify</code></td><td>Local manifest, git fetch, and SHA-256 <code>dit.lock</code></td></tr>
-            <tr><td><code>./dit sugar &lt;file.dts&gt;</code></td><td>Lower <code>for</code>, array literals, <code>f64()</code>, and inline comments</td></tr>
-            <tr><td><code>./dit mono &lt;file.dt&gt;</code></td><td>Monomorphize generics (<code>A</code>/<code>B</code>) and traits (<code>T</code>/<code>I</code>)</td></tr>
-            <tr><td><code>./dit cross &lt;target&gt; &lt;file.dt&gt; &lt;out&gt;</code></td><td>Cross-compile via LLVM IR and <code>clang --target</code></td></tr>
-            <tr><td><code>./dit check-cross</code></td><td>Verify Linux AArch64, x86_64, and epoll cross-assembly</td></tr>
-            <tr><td><code>./dit ffi &lt;mod.dt&gt; &lt;drv.c&gt; &lt;out&gt; ...</code></td><td>Link Dit <code>--lib</code> with C drivers or native libraries</td></tr>
-            <tr><td><code>./dit lsp</code></td><td>Minimal zero-dependency stdio LSP server</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <section id="benchmarks">
-      <h2>Measured Benchmarks</h2>
-      <p class="section-intro">
-        All figures were measured locally on Apple Silicon (macOS ARM64) using <code>tools/dit-bench.py</code> and live loopback servers. No numbers are estimated.
-      </p>
-
-      <h3>Compute and Dynamic Memory (Workloads A to D)</h3>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Workload</th>
-              <th>Implementation</th>
-              <th class="num">Binary</th>
-              <th class="num">Peak RSS</th>
-              <th class="num">Runtime</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr><td>A: <code>sum_to(10000,0) x 5000</code></td><td><code>ditc</code> + <code>clang -O3</code></td><td class="num">32.7 KB</td><td class="num">not measured</td><td class="num">3.10 ms</td></tr>
-            <tr><td>A: <code>sum_to(10000,0) x 5000</code></td><td>Dit native</td><td class="num">16.5 KB</td><td class="num">not measured</td><td class="num">3.11 ms</td></tr>
-            <tr><td>A: <code>sum_to(10000,0) x 5000</code></td><td>Rust (<code>-O</code>)</td><td class="num">456.1 KB</td><td class="num">not measured</td><td class="num">4.05 ms</td></tr>
-            <tr><td>A: <code>sum_to(10000,0) x 5000</code></td><td>Go (<code>1.26.4</code>)</td><td class="num">2,434.1 KB</td><td class="num">not measured</td><td class="num">263.02 ms</td></tr>
-            <tr><td>B: <code>while</code> sum 1..10000 x 500</td><td><code>ditc</code> + <code>clang -O3</code></td><td class="num">32.7 KB</td><td class="num">not measured</td><td class="num">3.12 ms</td></tr>
-            <tr><td>B: <code>while</code> sum 1..10000 x 500</td><td>Rust (<code>-O</code>)</td><td class="num">456.1 KB</td><td class="num">not measured</td><td class="num">4.23 ms</td></tr>
-            <tr><td>B: <code>while</code> sum 1..10000 x 500</td><td>Dit native</td><td class="num">16.5 KB</td><td class="num">not measured</td><td class="num">5.58 ms</td></tr>
-            <tr><td>B: <code>while</code> sum 1..10000 x 500</td><td>Go (<code>1.26.4</code>)</td><td class="num">2,434.1 KB</td><td class="num">not measured</td><td class="num">7.43 ms</td></tr>
-            <tr><td>C: Dynamic <code>Vec(1000) x 200</code></td><td><code>ditc</code> + <code>clang -O3</code></td><td class="num">32.9 KB</td><td class="num">1,360 KB</td><td class="num">7.64 ms</td></tr>
-            <tr><td>C: Dynamic <code>Vec(1000) x 200</code></td><td>Dit native</td><td class="num">16.5 KB</td><td class="num">1,360 KB</td><td class="num">10.60 ms</td></tr>
-            <tr><td>C: Dynamic <code>Vec(1000) x 200</code></td><td>Rust (<code>-O</code>)</td><td class="num">456.4 KB</td><td class="num">1,648 KB</td><td class="num">11.52 ms</td></tr>
-            <tr><td>C: Dynamic <code>Vec(1000) x 200</code></td><td>Go (<code>1.26.4</code>)</td><td class="num">2,434.1 KB</td><td class="num">6,848 KB</td><td class="num">12.31 ms</td></tr>
-            <tr><td>D: <code>Vec(16 to 200,000 i32)</code></td><td><code>ditc</code> + <code>clang -O3</code></td><td class="num">32.9 KB</td><td class="num">2,160 KB</td><td class="num">9.88 ms</td></tr>
-            <tr><td>D: <code>Vec(16 to 200,000 i32)</code></td><td>Rust (<code>-O</code>)</td><td class="num">456.4 KB</td><td class="num">2,384 KB</td><td class="num">11.12 ms</td></tr>
-            <tr><td>D: <code>Vec(16 to 200,000 i32)</code></td><td>Go (<code>1.26.4</code>)</td><td class="num">2,434.1 KB</td><td class="num">9,008 KB</td><td class="num">12.33 ms</td></tr>
-            <tr><td>D: <code>Vec(16 to 200,000 i32)</code></td><td>Dit native</td><td class="num">16.5 KB</td><td class="num">2,128 KB</td><td class="num">12.77 ms</td></tr>
-          </tbody>
-        </table>
-      </div>
-
-      <h3>Todo List HTTP/1.1 + SQLite (<code>:memory:</code>, 500 GET / 200 POST)</h3>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Server</th>
-              <th class="num">Binary</th>
-              <th class="num">GET /todos</th>
-              <th class="num">p50 / p99</th>
-              <th class="num">POST /todos</th>
-              <th class="num">RSS</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr><td>Rust + SQLite (<code>-O</code>)</td><td class="num">499.4 KB</td><td class="num">5,326 req/s</td><td class="num">0.150 / 0.516 ms</td><td class="num">6,290 req/s</td><td class="num">2,288 KB</td></tr>
-            <tr><td>Dit + SQLite (<code>--lib</code>)</td><td class="num">35.4 KB</td><td class="num">4,930 req/s</td><td class="num">0.164 / 0.611 ms</td><td class="num">6,242 req/s</td><td class="num">1,936 KB</td></tr>
-            <tr><td>Go <code>net/http</code> + SQLite</td><td class="num">7,889.5 KB</td><td class="num">4,159 req/s</td><td class="num">0.179 / 0.918 ms</td><td class="num">5,708 req/s</td><td class="num">14,656 KB</td></tr>
-            <tr><td>Python <code>http.server</code> + <code>sqlite3</code></td><td class="num">script</td><td class="num">4,111 req/s</td><td class="num">0.232 / 0.608 ms</td><td class="num">4,224 req/s</td><td class="num">22,368 KB</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="note">Methodology note: Workloads A and B report best of 7 runs; C and D report median of 5 runs with <code>/usr/bin/time -l</code>. The SQLite server benchmark uses <code>Connection: close</code> with 3 seeded rows.</p>
-    </section>
-
-    <section id="apps">
-      <h2>Sample Applications</h2>
-      <p class="section-intro">Inspect real runnable examples inside the main repository.</p>
-      <div class="apps-list">
-        <div class="app-item">
-          <h3>Todo List API + SQLite</h3>
-          <p>Pure Dit routing, status codes, ID validation, and toggle state linked to a portable POSIX/Winsock2 HTTP host with parameterized SQLite queries (35 KB binary).</p>
-          <a href="https://github.com/ditlang/Dit/tree/main/apps/todo-api">Open apps/todo-api</a>
         </div>
-        <div class="app-item">
-          <h3>HTTP/HTTPS Client</h3>
-          <p>Scheme validation and HTTP status classification written in Dit, linked to <code>libcurl</code> for TLS/HTTPS requests (34 KB binary).</p>
-          <a href="https://github.com/ditlang/Dit/tree/main/apps/http-client">Open apps/http-client</a>
+        <p>For single-threaded non-blocking I/O, opcode <code>o</code> (requires <code>@n</code>) wraps Darwin <code>kqueue</code> (<code>0</code>=create, <code>1</code>=read, <code>2</code>=write, <code>3</code>=wait with 0% CPU idle when blocking, <code>4</code>=timer). Zero-C Linux <code>epoll</code> runtimes with matching ABI are in <code>compiler/ditc-linux-epoll-arm64.s</code> and <code>compiler/ditc-linux-epoll-x86_64.s</code>.</p>
+      </section>
+
+      <section id="modules" class="doc-section">
+        <div class="section-meta">Advanced</div>
+        <h2>Modules &amp; Packages</h2>
+        <p>Imports are recursive and deduplicated. Pass a numeric offset like <code>+10</code> to isolate function IDs across modules:</p>
+        <div class="code-block">
+          <div class="code-head"><span>shell</span><button class="copy-btn" type="button" aria-label="Copy package commands">Copy</button></div>
+          <pre><code>./dit init my-app
+./dit list
+./dit add std/matrix.dt main.dt +10
+./dit fetch https://github.com/ditlang/Dit.git dit-ref
+./dit lock
+./dit verify</code></pre>
         </div>
-        <div class="app-item">
-          <h3>Pre-fork JSON API</h3>
-          <p>Zero-C pure Dit HTTP/1.1 API using zero-copy <code>Q</code> sends, Keep-Alive, and 4 pre-forked OS workers (16.6 KB binary).</p>
+        <p class="note"><strong>Honest note:</strong> <code>./dit fetch</code> performs a shallow <code>git clone</code> into <code>.dit/deps/&lt;name&gt;</code> with URL scheme and path-traversal guards. There is no central online registry like <code>crates.io</code> or PyPI yet.</p>
+      </section>
+
+      <section id="generics" class="doc-section">
+        <div class="section-meta">Advanced</div>
+        <h2>Generics &amp; Minimal Traits</h2>
+        <p><code>./dit mono</code> monomorphizes generic functions (type parameters <code>A</code>/<code>B</code>) and minimal traits (<code>T</code>/<code>I</code>) into concrete functions (<code>f64..f191</code>). Duplicate instantiations are deduplicated, and unused generic templates emit zero bytes.</p>
+        <div class="code-block">
+          <div class="code-head"><span>generic.dt</span><button class="copy-btn" type="button" aria-label="Copy generic example">Copy</button></div>
+          <pre><code>f1 i&gt;i * 0 #2
+T0 f10 i&gt;i
+I0 i f1
+f4 AA&gt;A + 0 1
+f5 AA&gt;A - 0 1
+f0 &gt;v@i S p c4&lt;i&gt; #20 #22 S p c4&lt;i&gt; #10 #5 p T0&lt;i&gt; #21</code></pre>
+        </div>
+      </section>
+
+      <section id="ffi" class="doc-section">
+        <div class="section-meta">Advanced</div>
+        <h2>C-ABI FFI &amp; Cross-Compilation</h2>
+        <p>Pass <code>--lib</code> to suppress <code>_main</code> / <code>@main</code> and link pure Dit logic cleanly with C, SQLite, or TLS libraries (<code>libcurl</code>):</p>
+        <div class="code-block">
+          <div class="code-head"><span>shell</span><button class="copy-btn" type="button" aria-label="Copy FFI and cross commands">Copy</button></div>
+          <pre><code>./dit ffi apps/todo-api/logic.dt apps/todo-api/server.c build/todo-api -lsqlite3
+./dit ffi apps/http-client/logic.dt apps/http-client/client.c build/http-client -lcurl
+./dit cross linux-arm64 examples/math.dt build/math_a64.o
+./dit check-cross</code></pre>
+        </div>
+      </section>
+
+      <section id="benchmarks" class="doc-section">
+        <div class="section-meta">Performance</div>
+        <h2>Measured Benchmarks</h2>
+        <p>Measured locally on Apple Silicon (macOS ARM64) using <code>tools/dit-bench.py</code> and live loopback servers.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Workload</th><th>Implementation</th><th class="num">Binary</th><th class="num">RSS</th><th class="num">Runtime</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>A: <code>sum_to(10000,0) x 5000</code></td><td><code>ditc</code> + <code>clang -O3</code></td><td class="num">32.7 KB</td><td class="num">not measured</td><td class="num">3.10 ms</td></tr>
+              <tr><td>A: <code>sum_to(10000,0) x 5000</code></td><td>Dit native</td><td class="num">16.5 KB</td><td class="num">not measured</td><td class="num">3.11 ms</td></tr>
+              <tr><td>A: <code>sum_to(10000,0) x 5000</code></td><td>Rust (<code>-O</code>)</td><td class="num">456.1 KB</td><td class="num">not measured</td><td class="num">4.05 ms</td></tr>
+              <tr><td>A: <code>sum_to(10000,0) x 5000</code></td><td>Go (<code>1.26.4</code>)</td><td class="num">2,434.1 KB</td><td class="num">not measured</td><td class="num">263.02 ms</td></tr>
+              <tr><td>B: <code>while</code> sum 1..10000 x 500</td><td><code>ditc</code> + <code>clang -O3</code></td><td class="num">32.7 KB</td><td class="num">not measured</td><td class="num">3.12 ms</td></tr>
+              <tr><td>B: <code>while</code> sum 1..10000 x 500</td><td>Rust (<code>-O</code>)</td><td class="num">456.1 KB</td><td class="num">not measured</td><td class="num">4.23 ms</td></tr>
+              <tr><td>B: <code>while</code> sum 1..10000 x 500</td><td>Dit native</td><td class="num">16.5 KB</td><td class="num">not measured</td><td class="num">5.58 ms</td></tr>
+              <tr><td>B: <code>while</code> sum 1..10000 x 500</td><td>Go (<code>1.26.4</code>)</td><td class="num">2,434.1 KB</td><td class="num">not measured</td><td class="num">7.43 ms</td></tr>
+              <tr><td>C: Dynamic <code>Vec(1000) x 200</code></td><td><code>ditc</code> + <code>clang -O3</code></td><td class="num">32.9 KB</td><td class="num">1,360 KB</td><td class="num">7.64 ms</td></tr>
+              <tr><td>C: Dynamic <code>Vec(1000) x 200</code></td><td>Dit native</td><td class="num">16.5 KB</td><td class="num">1,360 KB</td><td class="num">10.60 ms</td></tr>
+              <tr><td>C: Dynamic <code>Vec(1000) x 200</code></td><td>Rust (<code>-O</code>)</td><td class="num">456.4 KB</td><td class="num">1,648 KB</td><td class="num">11.52 ms</td></tr>
+              <tr><td>C: Dynamic <code>Vec(1000) x 200</code></td><td>Go (<code>1.26.4</code>)</td><td class="num">2,434.1 KB</td><td class="num">6,848 KB</td><td class="num">12.31 ms</td></tr>
+              <tr><td>D: <code>Vec(16 to 200,000 i32)</code></td><td><code>ditc</code> + <code>clang -O3</code></td><td class="num">32.9 KB</td><td class="num">2,160 KB</td><td class="num">9.88 ms</td></tr>
+              <tr><td>D: <code>Vec(16 to 200,000 i32)</code></td><td>Rust (<code>-O</code>)</td><td class="num">456.4 KB</td><td class="num">2,384 KB</td><td class="num">11.12 ms</td></tr>
+              <tr><td>D: <code>Vec(16 to 200,000 i32)</code></td><td>Go (<code>1.26.4</code>)</td><td class="num">2,434.1 KB</td><td class="num">9,008 KB</td><td class="num">12.33 ms</td></tr>
+              <tr><td>D: <code>Vec(16 to 200,000 i32)</code></td><td>Dit native</td><td class="num">16.5 KB</td><td class="num">2,128 KB</td><td class="num">12.77 ms</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>Todo List HTTP/1.1 + SQLite (<code>:memory:</code>)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Server</th><th class="num">Binary</th><th class="num">GET /todos</th><th class="num">POST /todos</th><th class="num">RSS</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Rust + SQLite (<code>-O</code>)</td><td class="num">499.4 KB</td><td class="num">5,326 req/s</td><td class="num">6,290 req/s</td><td class="num">2,288 KB</td></tr>
+              <tr><td>Dit + SQLite (<code>--lib</code>)</td><td class="num">35.4 KB</td><td class="num">4,930 req/s</td><td class="num">6,242 req/s</td><td class="num">1,936 KB</td></tr>
+              <tr><td>Go <code>net/http</code> + SQLite</td><td class="num">7,889.5 KB</td><td class="num">4,159 req/s</td><td class="num">5,708 req/s</td><td class="num">14,656 KB</td></tr>
+              <tr><td>Python <code>http.server</code> + <code>sqlite3</code></td><td class="num">script</td><td class="num">4,111 req/s</td><td class="num">4,224 req/s</td><td class="num">22,368 KB</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="apps" class="doc-section">
+        <div class="section-meta">Examples</div>
+        <h2>Sample Applications</h2>
+        <div class="two-col">
+          <div class="panel">
+            <h3>Todo List API + SQLite</h3>
+            <p>Pure Dit routing, HTTP status codes, digit parsing, and toggle state linked to a portable POSIX/Winsock2 HTTP host with parameterized SQLite queries (35 KB binary).</p>
+            <a href="https://github.com/ditlang/Dit/tree/main/apps/todo-api">Open apps/todo-api</a>
+          </div>
+          <div class="panel">
+            <h3>HTTP/HTTPS Client</h3>
+            <p>URL scheme validation and status classification written in Dit, linked to <code>libcurl</code> for TLS/HTTPS requests (34 KB binary).</p>
+            <a href="https://github.com/ditlang/Dit/tree/main/apps/http-client">Open apps/http-client</a>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Pre-fork Pure-Dit JSON API</h3>
+          <p>Zero-C HTTP/1.1 API using zero-copy <code>Q</code> sends, Keep-Alive, and 4 pre-forked OS workers (16.6 KB binary).</p>
           <a href="https://github.com/ditlang/Dit/blob/main/examples/fast_api.dt">Open examples/fast_api.dt</a>
         </div>
-      </div>
-    </section>
-  </main>
+      </section>
 
-  <footer class="site-footer container">
-    <div class="footer-inner">
-      <div>Dit is an active alpha (<code>v0.13.0-alpha</code>). MIT License. Not yet recommended for production workloads.</div>
-      <div class="footer-links">
-        <a href="https://github.com/ditlang/Dit">Repository</a>
-        <a href="https://github.com/ditlang/Dit/blob/main/SPEC.md">Spec</a>
-        <a href="https://github.com/ditlang/Dit/blob/main/ROADMAP.md">Roadmap</a>
-        <a href="https://github.com/ditlang/ditlang.github.io">Docs source</a>
-      </div>
-    </div>
-  </footer>
+      <footer class="site-footer">
+        <div class="footer-inner">
+          <div>Dit is an active alpha (<code>v0.13.0-alpha</code>). MIT License. Not yet recommended for production workloads.</div>
+          <div class="footer-links">
+            <a href="https://github.com/ditlang/Dit">Repository</a>
+            <a href="https://github.com/ditlang/Dit/blob/main/SPEC.md">Spec</a>
+            <a href="https://github.com/ditlang/Dit/blob/main/ROADMAP.md">Roadmap</a>
+            <a href="https://github.com/ditlang/ditlang.github.io">Docs source</a>
+          </div>
+        </div>
+      </footer>
+    </main>
+  </div>
 </body>
 </html>
