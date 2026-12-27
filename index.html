@@ -142,6 +142,8 @@
           <a href="#guide-python" data-keywords="python ctypes plugin dylib so accelerate speed">3. Python Accelerator Plugin</a>
           <a href="#guide-cross" data-keywords="linux windows cross os ditc clang install portable">4. Linux &amp; Windows Setup</a>
           <a href="#guide-debug" data-keywords="debug dwarf lldb gdb trace step fuzz check-fix">5. 3-Step Debugging</a>
+          <a href="#guide-agent" data-keywords="ai agent byok ollama openai fix harden replay tokens render mcp">6. Built-in AI Agent (BYOK)</a>
+          <a href="#guide-embedded" data-keywords="embedded nostd mcu iot rp2040 stm32 esp32 riscv hal gpio i2c spi uart adc pwm">7. Embedded &amp; no_std MCU</a>
         </div>
 
         <button class="nav-group-btn" type="button" aria-expanded="true">
@@ -415,10 +417,15 @@ clang -O3 -x ir -c add.ll -o add.o</code></pre>
           <table>
             <thead><tr><th>Command</th><th>Purpose</th></tr></thead>
             <tbody>
-              <tr><td><code>./dit run &lt;file.dt&gt;</code></td><td>Check, compile, link, and execute native binary</td></tr>
-              <tr><td><code>./dit build [--lib] &lt;file.dt&gt; [out]</code></td><td>Compile executable (or C-ABI object without <code>_main</code>)</td></tr>
+              <tr><td><code>./dit new api [dir]</code></td><td>Scaffold cross-platform HTTP + SQLite API project</td></tr>
+              <tr><td><code>./dit run &lt;file.dt&gt;</code></td><td>Check, compile, link, and execute native binary (auto-desugars <code>.dts</code>)</td></tr>
+              <tr><td><code>./dit build [--debug] [--lib|--plugin] &lt;f&gt;</code></td><td>Compile executable, C-ABI <code>.o</code>, or <code>.dylib</code>/<code>.so</code> (<code>DIT_TARGET=os-arch</code>)</td></tr>
+              <tr><td><code>./dit fmt [--check|-w] &lt;file.dt&gt;</code></td><td>Canonical formatter (like <code>gofmt</code>)</td></tr>
+              <tr><td><code>./dit doc &lt;file.dt&gt;</code></td><td>Auto-generate Markdown API docs from comments (like <code>go doc</code>)</td></tr>
+              <tr><td><code>./dit agent "&lt;prompt&gt;|fix|harden" &lt;f.dt&gt;</code></td><td>BYOK closed-loop AI agent harness (<code>check-fix</code>/<code>sandbox</code>/<code>diff</code>/<code>fuzz</code>/<code>replay</code>)</td></tr>
+              <tr><td><code>./dit embedded &lt;target&gt; &lt;f.dt&gt; &lt;o&gt;</code></td><td>Build freestanding <code>no_std</code> MCU object (<code>thumbv6m</code>/<code>thumbv7em</code>/<code>rv32imc</code>)</td></tr>
               <tr><td><code>./dit check [--json] &lt;file.dt&gt;</code></td><td>Validate syntax, types, effects, moves, and slot bounds</td></tr>
-              <tr><td><code>./dit test [file.dt]</code></td><td>Run inline <code>t&lt;id&gt;</code> tests, or the full 143-test suite</td></tr>
+              <tr><td><code>./dit test [file.dt]</code></td><td>Run inline <code>t&lt;id&gt;</code> tests, or the full 157-test suite (84/84 parity)</td></tr>
               <tr><td><code>./dit trace &lt;file.dt&gt;</code></td><td>Run with decoded hints for compile and exit-2 runtime traps</td></tr>
               <tr><td><code>./dit watch &lt;file.dt&gt;</code></td><td>Native Darwin <code>kqueue</code> hot-reload watcher</td></tr>
               <tr><td><code>./dit init | list | add | fetch | lock | verify</code></td><td>Local manifest, git fetch, and SHA-256 <code>dit.lock</code></td></tr>
@@ -788,7 +795,7 @@ curl -X DELETE http://127.0.0.1:8080/todos/1</code></pre>
           </div>
           <div class="panel">
             <h3>Binary &amp; RAM footprint</h3>
-            <p>On macOS ARM64, the compiled <code>api-server</code> is <strong>~35 KB</strong> with <strong>~1.9 MB RSS</strong> under load. Pure-Dit zero-C HTTP is also available in <code>examples/fast_api.dt</code> (macOS ARM64).</p>
+            <p>On macOS ARM64, the optimized <code>api-server</code> (prepared statement cache, WAL, Keep-Alive, <code>TCP_NODELAY</code>, fast manual JSON serializer, graceful <code>SIGTERM</code>, Prometheus <code>/metrics</code>, opt-in <code>TODO_LOG=1</code>) is <strong>35.0 KB</strong> with <strong>~1.9 MB RSS</strong>, serving <strong>28,945 req/s</strong> (<code>/health</code>), <strong>29,506 req/s</strong> (<code>POST</code>), and <strong>20,401 req/s</strong> (<code>GET /todos</code>). Windows users can also use <code>dit.ps1</code>.</p>
           </div>
         </div>
       </section>
@@ -847,6 +854,47 @@ lldb build/app_dbg
 ./dit fuzz app.dt --fn 0 --iters 200</code></pre>
         </div>
         <div class="callout"><code>--debug</code> also works with <code>--lib</code> and <code>--plugin</code> builds so crashes inside C-ABI libraries map back to <code>_dit_f&lt;id&gt;</code> lines in your <code>.dt</code> source.</div>
+      </section>
+
+      <section id="guide-agent" class="doc-section">
+        <div class="section-meta">Step-by-Step Guide 6</div>
+        <h2>Built-in AI Agent Harness (BYOK)</h2>
+        <p>Dit ships a zero-dependency, vendor-neutral agent harness (<code>./dit agent</code>) that works with any OpenAI-compatible endpoint (OpenAI, OpenRouter, DeepSeek, Groq, Gemini compat, or local Ollama). API keys are read strictly from environment variables and never saved to disk.</p>
+        <div class="code-block">
+          <div class="code-head"><span>shell</span><button class="copy-btn" type="button" aria-label="Copy BYOK agent commands">Copy</button></div>
+          <pre><code># Configure BYOK provider (or use localhost Ollama without a key)
+export DIT_LLM_URL="https://api.openai.com/v1/chat/completions"
+export DIT_LLM_KEY="sk-..."
+export DIT_LLM_MODEL="gpt-4o-mini"
+
+# 1. Generate verified code (sandboxed + fuzzed + token report + human view)
+./dit agent "validate positive id" app.dt --allow=i --fuzz 0 --show-tokens --render
+
+# 2. Self-heal compile/type/effect errors from check-fix JSON
+./dit agent fix app.dt
+
+# 3. Auto-harden against fuzz traps (div-by-zero, overflow, OOB)
+./dit agent harden app.dt --fuzz 0</code></pre>
+        </div>
+        <div class="callout">Every generated patch automatically passes <code>check-fix</code> &rarr; <code>sandbox</code> &rarr; <code>diff</code> (blocks effect escalation) &rarr; optional <code>fuzz</code> &amp; <code>--replay</code> before overwriting your file.</div>
+      </section>
+
+      <section id="guide-embedded" class="doc-section">
+        <div class="section-meta">Step-by-Step Guide 7</div>
+        <h2>Embedded &amp; <code>no_std</code> MCU Builds</h2>
+        <p>Compile pure Dit logic into freestanding <code>no_std</code> object files (~<strong>1 KB</strong>) with zero OS, zero <code>malloc</code>, zero syscalls, a fixed static SRAM arena (<code>16</code>/<code>32</code>/<code>64 KB</code>), volatile MMIO intrinsics, and thin HAL helpers in <code>std/hal/</code> (<code>gpio</code>, <code>uart</code>, <code>i2c</code>, <code>spi</code>, <code>adc</code>, <code>pwm</code>, <code>radio</code>).</p>
+        <div class="code-block">
+          <div class="code-head"><span>shell</span><button class="copy-btn" type="button" aria-label="Copy embedded build commands">Copy</button></div>
+          <pre><code># RP2040 / ARM Cortex-M0+ (16 KB static SRAM)
+./dit embedded thumbv6m examples/embedded_blink.dt build/blink_m0.o --sram 16
+
+# STM32F4 / ARM Cortex-M4F (32 KB static SRAM)
+./dit embedded thumbv7em examples/embedded_blink.dt build/blink_m4.o --sram 32
+
+# ESP32-C3/C6 / RISC-V rv32imc (requires clang with RISC-V target)
+./dit embedded rv32imc examples/embedded_blink.dt build/blink_rv32.o --sram 64</code></pre>
+        </div>
+        <div class="callout"><strong>Status note:</strong> <code>host</code> (792 B), <code>thumbv6m</code> (1.2 KB), and <code>thumbv7em</code> (1.1 KB) objects are verified locally with zero OS/libc symbols. <code>rv32imc</code> requires an LLVM build with the RISC-V backend, and physical board flashing has not been tested yet.</div>
       </section>
 
       <section id="apps" class="doc-section">
