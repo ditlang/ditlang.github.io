@@ -417,11 +417,13 @@ clang -O3 -x ir -c add.ll -o add.o</code></pre>
           <table>
             <thead><tr><th>Command</th><th>Purpose</th></tr></thead>
             <tbody>
-              <tr><td><code>./dit new api [dir]</code></td><td>Scaffold cross-platform HTTP + SQLite API project</td></tr>
+              <tr><td><code>./dit new api|cli|plugin|iot [dir]</code></td><td>Scaffold an API, CLI, native plugin, or IoT project</td></tr>
               <tr><td><code>./dit run &lt;file.dt&gt;</code></td><td>Check, compile, link, and execute native binary (auto-desugars <code>.dts</code>)</td></tr>
               <tr><td><code>./dit build [--debug] [--lib|--plugin] &lt;f&gt;</code></td><td>Compile executable, C-ABI <code>.o</code>, or <code>.dylib</code>/<code>.so</code> (<code>DIT_TARGET=os-arch</code>)</td></tr>
-              <tr><td><code>./dit fmt [--check|-w] &lt;file.dt&gt;</code></td><td>Canonical formatter (like <code>gofmt</code>)</td></tr>
-              <tr><td><code>./dit doc &lt;file.dt&gt;</code></td><td>Auto-generate Markdown API docs from comments (like <code>go doc</code>)</td></tr>
+              <tr><td><code>./dit fmt [--native] [--check|-w] &lt;file.dt&gt;</code></td><td>Canonical formatter (<code>--native</code>: pure-Dit mode, zero Python/C)</td></tr>
+              <tr><td><code>./dit doc [--native] &lt;file.dt&gt;</code></td><td>Auto-generate Markdown API docs from comments (<code>--native</code>: pure-Dit mode)</td></tr>
+              <tr><td><code>./dit tokens [--native] &lt;file.dt&gt; [--json]</code></td><td>Byte, function, effect, and token analyzer (<code>--native</code>: pure-Dit mode)</td></tr>
+              <tr><td><code>./dit doctor</code></td><td>Check toolchain, targets, libs, and runtimes</td></tr>
               <tr><td><code>./dit agent "&lt;prompt&gt;|fix|harden" &lt;f.dt&gt;</code></td><td>BYOK closed-loop AI agent harness (<code>check-fix</code>/<code>sandbox</code>/<code>diff</code>/<code>fuzz</code>/<code>replay</code>)</td></tr>
               <tr><td><code>./dit embedded &lt;target&gt; &lt;f.dt&gt; &lt;o&gt;</code></td><td>Build freestanding <code>no_std</code> MCU object (<code>thumbv6m</code>/<code>thumbv7em</code>/<code>rv32imc</code>)</td></tr>
               <tr><td><code>./dit check [--json] &lt;file.dt&gt;</code></td><td>Validate syntax, types, effects, moves, and slot bounds</td></tr>
@@ -439,6 +441,7 @@ clang -O3 -x ir -c add.ll -o add.o</code></pre>
             </tbody>
           </table>
         </div>
+        <p class="note"><strong>Pure-Dit CLI tools:</strong> 9 standalone tools in <code>tools/</code> compile to ~17 KB each with zero Python or C runtime (<code>dit-fmt.dt</code>, <code>dit-doc.dt</code>, <code>dit-tokens.dt</code>, <code>dit-strip.dt</code>, <code>dit-step.dt</code>, <code>dit-mcp.dt</code>, <code>dit-fuzz.dt</code>, <code>dit-sugar.dt</code>, <code>dit-bench-diff.dt</code>). Pass <code>--native</code> to <code>fmt</code>, <code>doc</code>, or <code>tokens</code> to run them directly.</p>
       </section>
 
       <section id="syntax" class="doc-section">
@@ -703,6 +706,7 @@ f0 &gt;v@im S L0 H#8 S L7 m #5 #0 #0 S L7 m #5 #1 #0 S [ #2 #0 S L2 m #0 #1 #0 S
 ./dit lock
 ./dit verify</code></pre>
         </div>
+        <p class="note"><strong>Transitive imports:</strong> <code>u &lt;path&gt; +&lt;offset&gt;</code> resolves nested imports transitively across local modules.</p>
         <p class="note"><strong>Honest note:</strong> <code>./dit fetch</code> performs a shallow git clone into <code>.dit/deps/&lt;name&gt;</code> with URL scheme and path-traversal guards. There is no central online package registry yet.</p>
       </section>
 
