@@ -476,17 +476,18 @@ f1 &gt;i #7      ; returns 7</code></pre>
       <section id="variables" class="doc-section">
         <div class="section-meta">Language Basics</div>
         <h2>Variables &amp; Register Slots</h2>
-        <p>Dit provides <strong>8 local slots per function</strong> (<code>0</code> through <code>7</code>), mapped to ARM64 registers <code>w19..w26</code> with zero stack spill overhead.</p>
+        <p>Dit provides <strong>32 local slots per function</strong>: slots <code>0..7</code> map to ARM64 registers <code>w19..w26</code> with zero stack spill overhead, and extended slots <code>$08..$31</code> spill automatically to the <code>x29</code>-relative stack frame (supported in both native ARM64 and self-hosted <code>ditc.dt</code>/<code>ditc.ll</code>).</p>
         <ul>
           <li>Parameters occupy slots <code>0..3</code> (up to 4 parameters).</li>
-          <li>Assign or update a slot with <code>L&lt;slot&gt; &lt;expr&gt;</code>.</li>
-          <li>Read a slot by writing its digit directly (e.g. <code>0</code>, <code>1</code>, <code>7</code>).</li>
-          <li>For more than 8 values, store them on the heap with <code>H</code>, <code>[</code>, and <code>]</code>.</li>
+          <li>Assign or update a slot with <code>L&lt;slot&gt; &lt;expr&gt;</code> (or <code>L$08 &lt;expr&gt;</code>..<code>L$31 &lt;expr&gt;</code>).</li>
+          <li>Read a slot directly (<code>0..7</code>) or with fixed 2-digit syntax (<code>$08..$31</code>); move with <code>M&lt;slot&gt;</code> / <code>M$08..M$31</code>.</li>
+          <li>For dynamic collections or more than 32 values, store them on the heap with <code>H</code>, <code>[</code>, and <code>]</code>.</li>
         </ul>
         <div class="code-block">
           <div class="code-head"><span>vars.dt</span><button class="copy-btn" type="button" aria-label="Copy vars.dt">Copy</button></div>
-          <pre><code>f0 &gt;v@i S L0 #10 S L1 #32 p + 0 1   # prints 42
-f1 &gt;i S L0 #10 S L0 + 0 #5 0       # reassigns slot 0 -&gt; 15</code></pre>
+          <pre><code>f0 &gt;v@i S L0 #10 S L1 #32 p + 0 1          # prints 42 (register slots)
+f1 &gt;i S L0 #10 S L0 + 0 #5 0              # reassigns slot 0 -&gt; 15
+f2 &gt;v@i S L$08 #40 S L$31 #2 p + $08 $31  # prints 42 (stack-spilled slots)</code></pre>
         </div>
       </section>
 
@@ -830,9 +831,17 @@ sh tools/install.sh
 
 # Same workflow as macOS — ./dit uses ditc + clang automatically
 ./dit new api my-api
-sh my-api/run.sh</code></pre>
+sh my-api/run.sh
+
+# Cross-compile to 13 presets (or any raw LLVM target triple)
+./dit cross --list
+sh tools/dit-test-targets.sh
+DIT_TARGET=linux-x86_64 ./dit build app.dt app_x64.o
+DIT_TARGET=linux-armv7 ./dit build app.dt app_pi32.o
+DIT_TARGET=windows-x86_64 ./dit build app.dt app.obj
+DIT_TARGET=android-arm64 ./dit build app.dt app_android.o</code></pre>
         </div>
-        <div class="callout"><strong>Status note:</strong> <code>compiler/ditc.ll</code>, the <code>--lib</code> LLVM path, and Linux <code>epoll</code> cross-assembly are verified locally on macOS ARM64. Direct runtime execution on physical Linux and Windows hosts is still pending verification on native runners.</div>
+        <div class="callout"><strong>Status note:</strong> <code>10/10</code> LLVM targets supported by Apple <code>clang</code> (<code>linux-x86_64</code>, <code>linux-arm64</code>, <code>linux-armv7</code>, <code>macos-arm64</code>, <code>macos-x86_64</code>, <code>windows-x86_64</code>, <code>windows-mingw</code>, <code>windows-arm64</code>, <code>android-arm64</code>, <code>freebsd-x86_64</code>) cross-compile cleanly locally; <code>linux-riscv64</code>, <code>wasm32</code>, and <code>wasi</code> require an LLVM build with those backends (e.g. Homebrew <code>llvm</code>). Direct runtime execution on physical Linux and Windows hosts is still pending verification.</div>
       </section>
 
       <section id="guide-debug" class="doc-section">
