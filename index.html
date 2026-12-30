@@ -52,7 +52,7 @@
         <div class="nav-items">
           <a href="#overview" data-keywords="intro home alpha start">Overview</a>
           <a href="#playground" data-keywords="try run compile convert editor interactive sandbox">Live Playground</a>
-          <a href="#ecosystem" data-keywords="ecosystem ditos bare-metal qemu virtio gpu input repos ditnative ditdesktop diteditor ditmotion">Ecosystem &amp; DitOS</a>
+          <a href="#ecosystem" data-keywords="ecosystem ditos ditshield bare-metal qemu virtio gpu input security honeypot sdk repos ditnative ditdesktop diteditor ditmotion">Ecosystem &amp; DitOS</a>
           <a href="#install" data-keywords="setup macos linux windows clang llvm bootstrap">Install &amp; Bootstrap</a>
           <a href="#cli" data-keywords="commands wrapper cargo run build test trace">Unified ./dit CLI</a>
         </div>
@@ -386,7 +386,7 @@
       <section id="ecosystem" class="doc-section">
         <div class="section-meta">Ecosystem &amp; OS</div>
         <h2>Ecosystem &amp; DitOS Showcase</h2>
-        <p>Beyond the core language, the <strong>ditlang</strong> organization spans <strong>7 repositories</strong> covering the self-hosted compiler, a bare-metal zero-Linux OS, native UI/desktop/editor stacks, motion graphics, and these docs.</p>
+        <p>Beyond the core language, the <strong>ditlang</strong> organization spans <strong>8 repositories</strong> covering the self-hosted compiler, a bare-metal zero-Linux OS, a security microkernel &amp; 9-language SDK, native UI/desktop/editor stacks, motion graphics, and these docs.</p>
 
         <div class="ecosystem-showcase">
           <div class="showcase-media">
@@ -409,14 +409,14 @@
           </div>
         </div>
 
-        <h3>All 7 Repositories</h3>
+        <h3>All 8 Repositories</h3>
         <div class="repo-grid">
           <div class="repo-card">
             <div class="repo-card-head">
               <a href="https://github.com/ditlang/Dit"><strong>Dit</strong></a>
               <span class="repo-tag">Core compiler</span>
             </div>
-            <p>Self-hosted <code>ditc</code> compiler with <strong>4,096 functions</strong> (<code>f0..f4095</code>), <strong>256 KiB</strong> buffer, native <code>%</code>, <code>&amp;</code>, <code>|</code> operators, and bootstrap fixpoint verified.</p>
+            <p>Self-hosted LLVM <code>ditc</code> compiler with <strong>8,192 functions</strong> (<code>f0..f8191</code>), <strong>1 MiB</strong> source buffer, native bitwise &amp; unsigned ops (<code>%</code>, <code>&amp;</code>, <code>|</code>, <code>X</code>, <code>j</code>, <code>y</code>, <code>z</code>, <code>h</code>, <code>A</code>, <code>a</code>, <code>u</code>), and bootstrap fixpoint verified.</p>
           </div>
           <div class="repo-card">
             <div class="repo-card-head">
@@ -424,6 +424,13 @@
               <span class="repo-tag">Bare-metal OS</span>
             </div>
             <p>Zero-Linux universal OS: <strong>5–76 KB</strong> profiles/ELFs, <strong>120 mobile drivers</strong>, <strong>687/687</strong> assertions, and QEMU-verified preemption, networking, <code>DITP</code> app exec, and VirtIO display/input.</p>
+          </div>
+          <div class="repo-card">
+            <div class="repo-card-head">
+              <a href="https://github.com/ditlang/DitShield"><strong>DitShield</strong></a>
+              <span class="repo-tag">Security &amp; SDK</span>
+            </div>
+            <p>Lightweight bare-metal security microkernel, polymorphic honeypot, ephemeral sandbox, pure-Dit SHA-256 (<strong>223/223</strong> checks, <strong>2.6M</strong> fuzz checks), and embeddable SDKs for <strong>9 languages</strong>.</p>
           </div>
           <div class="repo-card">
             <div class="repo-card-head">
