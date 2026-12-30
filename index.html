@@ -27,6 +27,7 @@
       <div class="header-actions">
         <a class="header-link" href="#playground">Playground</a>
         <a class="header-link" href="#benchmarks">Benchmarks</a>
+        <a class="header-link" href="#ecosystem">Ecosystem</a>
         <a class="header-link" href="https://github.com/ditlang/Dit">GitHub</a>
         <button id="theme-toggle" class="icon-btn" type="button" aria-label="Switch to light theme">Light</button>
       </div>
@@ -51,6 +52,7 @@
         <div class="nav-items">
           <a href="#overview" data-keywords="intro home alpha start">Overview</a>
           <a href="#playground" data-keywords="try run compile convert editor interactive sandbox">Live Playground</a>
+          <a href="#ecosystem" data-keywords="ecosystem ditos bare-metal qemu virtio gpu input repos ditnative ditdesktop diteditor ditmotion">Ecosystem &amp; DitOS</a>
           <a href="#install" data-keywords="setup macos linux windows clang llvm bootstrap">Install &amp; Bootstrap</a>
           <a href="#cli" data-keywords="commands wrapper cargo run build test trace">Unified ./dit CLI</a>
         </div>
@@ -379,6 +381,86 @@
             </table>
           </div>
         </details>
+      </section>
+
+      <section id="ecosystem" class="doc-section">
+        <div class="section-meta">Ecosystem &amp; OS</div>
+        <h2>Ecosystem &amp; DitOS Showcase</h2>
+        <p>Beyond the core language, the <strong>ditlang</strong> organization spans <strong>7 repositories</strong> covering the self-hosted compiler, a bare-metal zero-Linux OS, native UI/desktop/editor stacks, motion graphics, and these docs.</p>
+
+        <div class="ecosystem-showcase">
+          <div class="showcase-media">
+            <figure class="showcase-figure">
+              <img src="assets/ditos-virtio-gpu.png" alt="DitOS bare-metal framebuffer running live on QEMU with VirtIO-GPU and VirtIO-Input" width="640" height="480" loading="lazy">
+              <figcaption>Real QEMU capture: <strong>DitOS</strong> bare-metal <code>VirtIO-GPU + VirtIO-Input</code> framebuffer output (640&times;480, zero Linux kernel).</figcaption>
+            </figure>
+          </div>
+          <div class="showcase-details">
+            <h3>DitOS — Bare-Metal Universal OS</h3>
+            <p>A zero-Linux OS written in Dit producing <strong>5–76 KB</strong> profiles/ELFs with <strong>120 mobile drivers</strong> and <strong>687/687</strong> assertions passing in test harnesses.</p>
+            <div class="badge-list" aria-label="QEMU live-verified milestones">
+              <span class="status-badge verified"><code>PREEMPT_UMODE_VERIFIED</code></span>
+              <span class="status-badge verified"><code>PING_REPLY 10.0.2.2</code></span>
+              <span class="status-badge verified"><code>DNS_REPLY</code></span>
+              <span class="status-badge verified"><code>DITP_APP_EXECUTED</code></span>
+              <span class="status-badge verified"><code>VirtIO-GPU + VirtIO-Input</code></span>
+            </div>
+            <p class="note"><strong>Honest status:</strong> All milestones listed above are <strong>live-verified in QEMU</strong>. Physical silicon bring-up (flashing onto real phones, boards, and bare-metal hardware) is still ahead.</p>
+          </div>
+        </div>
+
+        <h3>All 7 Repositories</h3>
+        <div class="repo-grid">
+          <div class="repo-card">
+            <div class="repo-card-head">
+              <a href="https://github.com/ditlang/Dit"><strong>Dit</strong></a>
+              <span class="repo-tag">Core compiler</span>
+            </div>
+            <p>Self-hosted <code>ditc</code> compiler with <strong>4,096 functions</strong> (<code>f0..f4095</code>), <strong>256 KiB</strong> buffer, native <code>%</code>, <code>&amp;</code>, <code>|</code> operators, and bootstrap fixpoint verified.</p>
+          </div>
+          <div class="repo-card">
+            <div class="repo-card-head">
+              <a href="https://github.com/ditlang/DitOS"><strong>DitOS</strong></a>
+              <span class="repo-tag">Bare-metal OS</span>
+            </div>
+            <p>Zero-Linux universal OS: <strong>5–76 KB</strong> profiles/ELFs, <strong>120 mobile drivers</strong>, <strong>687/687</strong> assertions, and QEMU-verified preemption, networking, <code>DITP</code> app exec, and VirtIO display/input.</p>
+          </div>
+          <div class="repo-card">
+            <div class="repo-card-head">
+              <a href="https://github.com/ditlang/DitNative"><strong>DitNative</strong></a>
+              <span class="repo-tag">119 .dt</span>
+            </div>
+            <p>Native framework, bindings, and platform toolkit written in pure Dit.</p>
+          </div>
+          <div class="repo-card">
+            <div class="repo-card-head">
+              <a href="https://github.com/ditlang/DitDesktop"><strong>DitDesktop</strong></a>
+              <span class="repo-tag">17 .dt</span>
+            </div>
+            <p>Compact desktop shell and windowing layer built in Dit.</p>
+          </div>
+          <div class="repo-card">
+            <div class="repo-card-head">
+              <a href="https://github.com/ditlang/DitEditor"><strong>DitEditor</strong></a>
+              <span class="repo-tag">50 .dt</span>
+            </div>
+            <p>Lightweight code editor written in pure Dit.</p>
+          </div>
+          <div class="repo-card">
+            <div class="repo-card-head">
+              <a href="https://github.com/ditlang/ditmotion"><strong>ditmotion</strong></a>
+              <span class="repo-tag">30 .dt</span>
+            </div>
+            <p>Animation and motion engine built in pure Dit.</p>
+          </div>
+          <div class="repo-card">
+            <div class="repo-card-head">
+              <a href="https://github.com/ditlang/ditlang.github.io"><strong>ditlang.github.io</strong></a>
+              <span class="repo-tag">Docs site</span>
+            </div>
+            <p>Static documentation, interactive bidirectional playground, measured benchmarks, and ecosystem showcase.</p>
+          </div>
+        </div>
       </section>
 
       <section id="install" class="doc-section">
